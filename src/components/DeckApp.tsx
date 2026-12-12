@@ -739,7 +739,7 @@ export default function DeckApp() {
               <div className="flex items-center rounded-xl border p-1" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 70%, transparent)" }}>
                 <button
                   onClick={() => { setMode("deck"); setSelectedSlot(null); setSelectedSlotIsNew(false); }}
-                  className="flex items-center gap-2 rounded-lg px-3.5 py-2 text-[11px] font-semibold tracking-wider transition-all duration-150 active:scale-[0.97]"
+                  className="flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-[11px] font-semibold tracking-wider transition-all duration-150 active:scale-[0.97]"
                   style={mode === "deck" ? { background: "var(--df-accent)", color: "#111" } : { color: "var(--df-muted)" }}
                 >
                   <Play className="h-3.5 w-3.5" />
@@ -747,7 +747,7 @@ export default function DeckApp() {
                 </button>
                 <button
                   onClick={() => setMode("edit")}
-                  className="flex items-center gap-2 rounded-lg px-3.5 py-2 text-[11px] font-semibold tracking-wider transition-all duration-150 active:scale-[0.97]"
+                  className="flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-[11px] font-semibold tracking-wider transition-all duration-150 active:scale-[0.97]"
                   style={mode === "edit" ? { background: "var(--df-accent-2)", color: "#111" } : { color: "var(--df-muted)" }}
                 >
                   <Pencil className="h-3.5 w-3.5" />
@@ -811,7 +811,7 @@ export default function DeckApp() {
               <button
                 key={t.id}
                 onClick={() => { setThemeId(t.id); saveThemeId(t.id); }}
-                className="rounded-md border px-3 py-1.5 text-[10px] font-semibold tracking-wider transition-all active:scale-[0.98]"
+                className="rounded-full border px-3 py-1 text-xs font-medium transition-all active:scale-[0.98]"
                 style={themeId === t.id
                   ? { borderColor: "color-mix(in srgb, var(--df-accent) 45%, transparent)", background: "color-mix(in srgb, var(--df-accent) 10%, transparent)", color: "var(--df-text)" }
                   : { borderColor: "var(--df-border)", background: "transparent", color: "var(--df-muted)" }}
@@ -822,7 +822,7 @@ export default function DeckApp() {
             ))}
             <button
               onClick={() => setThemeModalOpen(true)}
-              className="rounded-md border px-3 py-1.5 text-[10px] font-semibold tracking-wider transition-all active:scale-[0.98]"
+              className="rounded-full border px-3 py-1 text-xs font-medium transition-all active:scale-[0.98]"
               style={customCss.trim()
                 ? { borderColor: "color-mix(in srgb, var(--df-accent-2) 45%, transparent)", background: "color-mix(in srgb, var(--df-accent-2) 10%, transparent)", color: "var(--df-text)" }
                 : { borderColor: "var(--df-border)", background: "transparent", color: "var(--df-muted)" }}
@@ -836,7 +836,7 @@ export default function DeckApp() {
 
         {/* Page tabs */}
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-xl border p-1" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 75%, transparent)" }}>
+          <div className="inline-flex items-center gap-1.5 rounded-xl border p-1" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 75%, transparent)" }}>
             <button
               onClick={() => switchPageByOffset(-1)}
               className="rounded-lg p-2 transition active:scale-[0.96]"
@@ -1006,68 +1006,33 @@ export default function DeckApp() {
                       handleSlotClick(index);
                     }}
                     className={classNames(
-                      "group relative flex min-h-[140px] sm:min-h-[168px] flex-col justify-between overflow-hidden border p-4 sm:p-5 text-left transition-all duration-150",
-                      (branding.cardStyle ?? "glass") === "cyber" ? "rounded-lg" : "rounded-2xl",
-                      "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]/60",
-                      "active:scale-95",
+                      "group relative flex min-h-[148px] sm:min-h-[168px] flex-col justify-between overflow-hidden border p-5 text-left transition-all duration-150",
+                      "rounded-2xl",
+                      "focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--df-accent)]/50",
+                      "active:scale-[0.985]",
                       btn
-                        ? (branding.cardStyle === "solid"
-                            ? "bg-[#1b1b1b] border-white/[0.10] hover:bg-[#202020] hover:border-[color:var(--btn-accent)]"
-                            : branding.cardStyle === "outline"
-                              ? "bg-transparent border-white/[0.14] hover:bg-white/[0.03] hover:border-[color:var(--btn-accent)]"
-                              : branding.cardStyle === "cyber"
-                                ? "bg-[#060a08] border-emerald-500/20 hover:border-[color:var(--btn-accent)]"
-                                : "bg-[#141414]/90 border-white/[0.07] hover:bg-[#181818] hover:border-[color:var(--btn-accent)]")
-                        : "bg-[#101010]/40 border-dashed border-white/[0.08] hover:border-white/[0.18] hover:bg-[#141414]/40",
-                      isSelected && "ring-2 ring-[#00D4FF] border-[#00D4FF]/40 bg-[#0F1A1D]",
-                      isDropTarget && "ring-2 ring-[#A3FF12] border-[#A3FF12]/50 bg-[#12180F] scale-[1.01]",
+                        ? "border-white/[0.08] bg-[linear-gradient(180deg,rgba(255,255,255,0.035)_0%,rgba(255,255,255,0.015)_100%)] hover:border-[color:var(--btn-accent)]"
+                        : "border-dashed border-white/[0.10] bg-transparent hover:bg-white/[0.02] hover:border-white/[0.18]",
+                      isSelected && "ring-2 ring-[var(--df-accent-2)] border-[color:var(--df-accent-2)]/40",
+                      isDropTarget && "ring-2 ring-[var(--df-accent)] border-[color:var(--df-accent)]/50 scale-[1.01]",
                       dragFrom === index && mode === "edit" && "opacity-40",
                       mode === "edit" && "cursor-grab",
-                      isPressed && "scale-[0.95]",
+                      isPressed && "scale-[0.97]",
                     )}
                     style={{
                       gridColumn: `span ${colSpan}`,
-                      ["--btn-accent" as string]: `${accent}99`,
+                      ["--btn-accent" as string]: `${accent}66`,
+                      backgroundColor: btn ? "color-mix(in srgb, var(--df-surface) 92%, black)" : undefined,
                       boxShadow: btn
-                        ? isPressed
-                          ? `0 0 0 1px ${accent}55, 0 10px 30px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05), 0 0 55px ${accent}35`
-                          : isDropTarget
-                            ? `0 0 0 1px #A3FF1255, 0 18px 50px rgba(0,0,0,0.45), 0 0 45px #A3FF1220`
-                            : branding.cardStyle === "solid"
-                              ? `0 4px 0 rgba(255,255,255,0.06), 0 10px 24px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08)`
-                              : branding.cardStyle === "outline"
-                                ? `0 0 0 1px ${accent}22`
-                                : branding.cardStyle === "cyber"
-                                  ? `0 0 0 1px ${accent}30, 0 0 28px ${accent}12, inset 0 0 0 1px rgba(0,255,128,0.04)`
-                                  : `0 0 0 1px rgba(255,255,255,0.02), 0 18px 50px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04), 0 0 40px ${accent}10`
-                        : isDropTarget
-                          ? `0 0 0 1px #A3FF1255, 0 0 35px #A3FF1215`
-                          : undefined,
+                        ? (isPressed
+                          ? `0 0 0 1px ${accent}55, 0 8px 24px rgba(0,0,0,0.35)`
+                          : `inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.25), 0 10px 28px rgba(0,0,0,0.18)`)
+                        : undefined,
                     }}
                   >
-                    {/* accent glow */}
+                    {/* top edge highlight */}
                     {btn && (
-                      <div
-                        className={classNames(
-                          "pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full blur-2xl transition-all duration-200",
-                          isPressed ? "opacity-90 scale-125" : "opacity-30 group-hover:opacity-60",
-                        )}
-                        style={{ backgroundColor: accent }}
-                      />
-                    )}
-                    {btn && (
-                      <div
-                        className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-70"
-                        style={{ background: `linear-gradient(90deg, transparent, ${accent}90, transparent)` }}
-                      />
-                    )}
-                    {btn && isPressed && (
-                      <div
-                        className="pointer-events-none absolute inset-0"
-                        style={{
-                          background: `radial-gradient(circle at 50% 45%, ${accent}55 0%, ${accent}18 28%, transparent 68%)`,
-                        }}
-                      />
+                      <div className="pointer-events-none absolute inset-x-0 top-0 h-px" style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent)" }} />
                     )}
                     {showKeyHints && index < 9 && (
                       <div
@@ -1081,10 +1046,10 @@ export default function DeckApp() {
                     <div className="relative flex items-start justify-between gap-3">
                       <div
                         className={classNames(
-                          "flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border transition-all duration-200",
-                          btn ? "border-white/10 bg-black/30" : "border-white/[0.05] bg-white/[0.02]",
+                          "flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border transition-all duration-200",
+                          btn ? "border-transparent" : "border-white/[0.06] bg-white/[0.02]",
                         )}
-                        style={btn ? { color: accent, boxShadow: `0 0 24px ${accent}18` } : undefined}
+                        style={btn ? { color: accent, backgroundColor: `color-mix(in srgb, ${accent} 15%, transparent)` } : { color: "var(--df-muted-2)" }}
                       >
                         {btn?.iconKind === "emoji" && btn.emoji ? (
                           <span className="text-2xl leading-none" style={{ opacity: btn.imageOpacity ?? 1, transform: `scale(${btn.imageScale ?? 1})` }}>{btn.emoji}</span>
@@ -1100,7 +1065,7 @@ export default function DeckApp() {
                           <span className="h-2 w-2 animate-ping rounded-full" style={{ backgroundColor: accent }} />
                         )}
                         {btn && (
-                          <span className="rounded-md border border-white/[0.06] bg-black/30 px-2 py-1 text-[9px] font-mono tracking-[0.18em] text-[#777] uppercase">
+                          <span className="rounded-md border px-2 py-1 text-[9px] font-mono tracking-[0.14em] uppercase" style={{ borderColor: "var(--df-border)", color: "var(--df-muted-2)", background: "color-mix(in srgb, var(--df-bg) 35%, transparent)" }}>
                             {btn.action.type}
                           </span>
                         )}
@@ -1112,10 +1077,10 @@ export default function DeckApp() {
                         <>
                           <div className="flex items-end justify-between gap-3">
                             <div className="min-w-0">
-                              <div className="truncate text-[15px] sm:text-base font-semibold tracking-wide text-white">
+                              <div className="truncate text-base font-semibold tracking-tight" style={{ color: "var(--df-text)" }}>
                                 {btn.label}
                               </div>
-                              <div className="mt-1 truncate text-[11px] font-mono tracking-wide text-[#7A7A7A]">
+                              <div className="mt-1 truncate text-xs" style={{ color: "var(--df-muted)" }}>
                                 {btn.sublabel || (
                                   btn.action.type === "command" ? "Run command"
                                   : btn.action.type === "webhook" ? "Trigger webhook"
