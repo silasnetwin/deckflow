@@ -106,6 +106,7 @@ export interface DeckConfig {
   branding?: DeckBranding;
   customCss?: string;
   themeId?: string;
+  accentColor?: string;
 }
 
 export const LAYOUT_SLOTS: Record<GridLayout, { cols: number; rows: number; slots: number }> = {

@@ -90,7 +90,7 @@ function makeButton(partial?: Partial<DeckButton>): DeckButton {
     label: "New Button",
     sublabel: "",
     icon: "Zap",
-    color: "#FF6A00",
+    color: "#3b82f6",
     size: "1x1",
     action: { ...DEFAULT_ACTION },
     ...partial,
@@ -123,6 +123,7 @@ export default function DeckApp() {
   const [dragOver, setDragOver] = useState<number | null>(null);
   const [themeId, setThemeId] = useState<ThemeId>("obsidian");
   const [customCss, setCustomCss] = useState("");
+  const [accentColor, setAccentColor] = useState("#3b82f6");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [brandingOpen, setBrandingOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -154,6 +155,9 @@ export default function DeckApp() {
         if (typeof data.customCss === "string" && data.customCss.trim() && !loadCustomCss().trim()) {
           setCustomCss(data.customCss);
         }
+        if (typeof data.accentColor === "string" && /^#[0-9a-fA-F]{6}$/.test(data.accentColor)) {
+          setAccentColor(data.accentColor);
+        }
       } catch {
         pushToast("error", "Failed to load config");
       }
@@ -180,6 +184,8 @@ export default function DeckApp() {
     setCustomCss(loadCustomCss());
     const kh = localStorage.getItem("deckflow:show-key-hints");
     if (kh === "0") setShowKeyHints(false);
+    const ac = localStorage.getItem("deckflow:accent");
+    if (ac && /^#[0-9a-fA-F]{6}$/.test(ac)) setAccentColor(ac);
     const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", onFs);
     onFs();
@@ -227,7 +233,7 @@ export default function DeckApp() {
 
   const layoutDef = useMemo(() => LAYOUT_SLOTS[config?.layout ?? "3x2"], [config?.layout]);
   const theme = useMemo(() => getThemeById(themeId), [themeId]);
-  const themeVars = useMemo(() => theme.vars as React.CSSProperties, [theme]);
+  const themeVars = useMemo(() => ({ ...theme.vars, "--df-accent": accentColor } as React.CSSProperties), [theme, accentColor]);
   const branding = config?.branding ?? { appName: "DECKFLOW", subtitle: "BY SILASNETWIN", logoMode: "builtin" as const, builtinLogo: "signature" as const, cardStyle: "glass" as const };
 
   useEffect(() => {
@@ -238,6 +244,10 @@ export default function DeckApp() {
   useEffect(() => {
     localStorage.setItem("deckflow:show-key-hints", showKeyHints ? "1" : "0");
   }, [showKeyHints]);
+
+  useEffect(() => {
+    localStorage.setItem("deckflow:accent", accentColor);
+  }, [accentColor]);
 
   useEffect(() => {
     saveCustomCss(customCss);
@@ -363,6 +373,7 @@ export default function DeckApp() {
         ...next,
         customCss: localStorage.getItem("deckflow:custom-css") || "",
         themeId: localStorage.getItem("deckflow:theme") || "obsidian",
+        accentColor: localStorage.getItem("deckflow:accent") || "#3b82f6",
       };
       const res = await fetch("/api/config", {
         method: "POST",
@@ -577,7 +588,7 @@ export default function DeckApp() {
 
   const exportConfig = () => {
     if (!config) return;
-    const exportData: DeckConfig = { ...config, customCss, themeId };
+    const exportData: DeckConfig = { ...config, customCss, themeId, accentColor };
     const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -650,7 +661,7 @@ export default function DeckApp() {
 
   return (
     <div
-      className="min-h-screen selection:bg-[#FF6A00]/30"
+      className="min-h-screen selection:bg-[color:color-mix(in_srgb,var(--df-accent)_30%,transparent)]"
       style={{
         ...themeVars,
         background: "var(--df-bg)",
@@ -682,7 +693,7 @@ export default function DeckApp() {
                 ) : branding.logoMode === "builtin" && branding.builtinLogo === "chip" ? (
                   <Grip className="h-5 w-5" style={{ color: "var(--df-accent)" }} />
                 ) : (
-                  <BrandLogo size={40} accent={theme.vars["--df-accent"]} />
+                  <BrandLogo size={40} accent={accentColor} />
                 )}
               </div>
               <div>
@@ -748,7 +759,7 @@ export default function DeckApp() {
                 <button
                   onClick={() => setMode("edit")}
                   className="flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-[11px] font-semibold tracking-wider transition-all duration-150 active:scale-[0.97]"
-                  style={mode === "edit" ? { background: "var(--df-accent-2)", color: "#111" } : { color: "var(--df-muted)" }}
+                  style={mode === "edit" ? { background: "var(--df-accent)", color: "#111" } : { color: "var(--df-muted)" }}
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   EDIT
@@ -830,7 +841,43 @@ export default function DeckApp() {
             >
               Custom CSS
             </button>
-            <span className="ml-auto hidden text-[10px] font-mono tracking-wider md:inline" style={{ color: "var(--df-muted-2)" }}>{theme.description}</span>
+
+            <div className="ml-auto flex items-center gap-2 rounded-full border px-3 py-1.5" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 65%, transparent)" }}>
+              <span className="text-[10px] font-mono tracking-[0.14em] uppercase" style={{ color: "var(--df-muted-2)" }}>Accent</span>
+              <div className="flex items-center gap-1.5">
+                {[
+                  { name: "Electric Blue", value: "#3b82f6" },
+                  { name: "Emerald", value: "#10b981" },
+                  { name: "Violet", value: "#8b5cf6" },
+                  { name: "Rose", value: "#f43f5e" },
+                  { name: "Cyan", value: "#06b6d4" },
+                  { name: "Amber", value: "#f97316" },
+                  { name: "Silver", value: "#e4e4e7" },
+                ].map((c) => (
+                  <button
+                    key={c.value}
+                    onClick={() => setAccentColor(c.value)}
+                    className="h-4 w-4 rounded-full border transition-transform active:scale-[0.92]"
+                    style={{
+                      backgroundColor: c.value,
+                      borderColor: accentColor.toLowerCase() === c.value.toLowerCase() ? "var(--df-text)" : "rgba(255,255,255,0.14)",
+                      boxShadow: accentColor.toLowerCase() === c.value.toLowerCase() ? `0 0 0 2px color-mix(in srgb, ${c.value} 30%, transparent)` : "none",
+                    }}
+                    title={c.name}
+                    aria-label={`Set accent ${c.name}`}
+                  />
+                ))}
+                <label className="relative ml-0.5 flex h-5 w-5 cursor-pointer items-center justify-center overflow-hidden rounded-full border" style={{ borderColor: "var(--df-border-strong)", background: "conic-gradient(from 180deg, #3b82f6, #10b981, #f59e0b, #f43f5e, #8b5cf6, #3b82f6)" }} title="Custom accent color">
+                  <input
+                    type="color"
+                    value={accentColor}
+                    onChange={(e) => setAccentColor(e.target.value)}
+                    className="absolute inset-0 cursor-pointer opacity-0"
+                    aria-label="Pick custom accent color"
+                  />
+                </label>
+              </div>
+            </div>
           </div>
         </header>
 
@@ -1331,7 +1378,7 @@ export default function DeckApp() {
                 ) : branding.logoMode === "builtin" && branding.builtinLogo === "chip" ? (
                   <Grip className="h-6 w-6" style={{ color: "var(--df-accent)" }} />
                 ) : (
-                  <BrandLogo size={52} accent={theme.vars["--df-accent"]} />
+                  <BrandLogo size={52} accent={accentColor} />
                 )}
               </div>
               <div>
@@ -1591,7 +1638,7 @@ export default function DeckApp() {
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="flex h-14 w-14 items-center justify-center rounded-xl border" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 70%, transparent)" }}>
-                  <BrandLogo size={48} accent={theme.vars["--df-accent"]} />
+                  <BrandLogo size={48} accent={accentColor} />
                 </div>
                 <div>
                   <div className="text-xl font-semibold tracking-tight">DeckFlow</div>
