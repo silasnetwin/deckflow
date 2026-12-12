@@ -122,6 +122,58 @@ The `scripts/` folder includes ready-to-use launchers:
 2. Enter `shell:startup`
 3. Place a shortcut to `scripts/start-deckflow-hidden.vbs` in the Startup folder
 
+## Hardware Setup: ESP32 Touchscreen Pairing (Optional)
+
+DeckFlow can run as a **PC-hosted control deck** and sync to an **ESP32-2432S028R ("Cheap Yellow Display", 2.8" touchscreen)** on your local network. The ESP32 renders your active 3x2 layout and sends button presses back to DeckFlow.
+
+### Step 1: Hardware & Libraries
+
+**Supported hardware**
+- **ESP32-2432S028R** (Cheap Yellow Display / CYD, 2.8" 320x240 TFT + touch)
+
+**Arduino IDE libraries (Library Manager)**
+- `TFT_eSPI` (Bodmer)
+- `XPT2046_Touchscreen` (Paul Stoffregen)
+- `ArduinoJson` (Benoit Blanchon, v7)
+- ESP32 board support (Espressif)
+
+> `TFT_eSPI` must be configured for the CYD (ESP32-2432S028R / ILI9341). Use a known CYD `User_Setup`.
+
+### Step 2: Make the PC server reachable on your network
+
+Start DeckFlow on your PC and expose it to your LAN:
+
+```bash
+npm run dev -- -H 0.0.0.0
+```
+
+Or use the silent Windows launcher:
+- `scripts/start-deckflow-hidden.vbs` (background/autostart)
+
+Then:
+1. Find your PC's local IPv4 address (`ipconfig` on Windows)
+2. Allow inbound **TCP port 3000** in Windows Firewall (private network)
+3. Make sure PC and ESP32 are on the same WiFi/network
+
+### Step 3: Configure & flash the firmware
+
+1. Open `firmware/esp32-cyd/deckflow_esp32.ino` in Arduino IDE
+2. Set the config constants at the top:
+   - `WIFI_SSID`
+   - `WIFI_PASSWORD`
+   - `DECKFLOW_HOST` (e.g. `http://192.168.178.42:3000`)
+3. Select your ESP32 board/port and flash via USB-C
+
+### Step 4: Live sync (no PC data cable required)
+
+Once flashed, the ESP32 connects over WiFi and pulls the active 3x2 layout from DeckFlow:
+- `GET /api/esp32/layout` (layout sync)
+- `POST /api/execute` (button press)
+
+When you change buttons/pages in the DeckFlow web editor (`http://localhost:3000`), the ESP32 picks up the updated layout automatically on its next refresh (and you can tap **SYNC** on the device).
+
+See also: [`firmware/esp32-cyd/README.md`](./firmware/esp32-cyd/README.md)
+
 ## Create & Share a Custom CSS Theme
 
 DeckFlow's UI is driven by CSS custom properties. That means you can reskin the entire app by overriding tokens.
