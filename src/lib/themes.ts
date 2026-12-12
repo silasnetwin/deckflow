@@ -13,100 +13,104 @@ export const THEMES: DeckTheme[] = [
     id: "obsidian",
     name: "Obsidian",
     short: "OBX",
-    description: "Tiefschwarz, Glas & Orange",
+    description: "Dark graphite, warm accent. The default.",
     vars: {
-      "--df-bg": "#09090b",
-      "--df-bg-2": "#111111",
-      "--df-surface": "#141414",
-      "--df-surface-2": "#181818",
+      "--df-bg": "#0b0c0e",
+      "--df-bg-2": "#111316",
+      "--df-surface": "#15171a",
+      "--df-surface-2": "#191c20",
+      "--df-surface-hover": "#1d2126",
       "--df-border": "rgba(255,255,255,0.08)",
       "--df-border-strong": "rgba(255,255,255,0.18)",
-      "--df-text": "#f5f5f5",
-      "--df-muted": "#7a7a7a",
-      "--df-muted-2": "#555555",
-      "--df-accent": "#ff6a00",
-      "--df-accent-2": "#00d4ff",
-      "--df-glow": "rgba(255,106,0,0.16)",
-      "--df-grid-line": "rgba(255,255,255,0.012)",
-      "--df-radius": "16px",
+      "--df-text": "#f2f3f5",
+      "--df-muted": "#9a9da3",
+      "--df-muted-2": "#6f737a",
+      "--df-accent": "#f97316",
+      "--df-accent-2": "#3dd6c3",
+      "--df-glow": "rgba(249,115,22,0.10)",
+      "--df-grid-line": "rgba(255,255,255,0.02)",
+      "--df-radius": "12px",
       "--df-font": "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif",
       "--df-mono": "var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace",
-      "--df-shadow": "0 18px 50px rgba(0,0,0,0.45)",
+      "--df-shadow": "0 1px 2px rgba(0,0,0,0.24), 0 12px 32px rgba(0,0,0,0.28)",
     },
   },
   {
     id: "te01",
-    name: "TE-01",
-    short: "TE",
-    description: "Technisches Grau / Hardware-Orange",
+    name: "Paper",
+    short: "PPR",
+    description: "Light technical, crisp lines, hardware orange.",
     vars: {
-      "--df-bg": "#d8d8d3",
-      "--df-bg-2": "#e4e4e7",
-      "--df-surface": "#efefea",
-      "--df-surface-2": "#f7f7f2",
-      "--df-border": "rgba(0,0,0,0.14)",
-      "--df-border-strong": "rgba(0,0,0,0.35)",
-      "--df-text": "#141414",
-      "--df-muted": "#4f4f4a",
-      "--df-muted-2": "#6b6b65",
-      "--df-accent": "#ff5a00",
-      "--df-accent-2": "#111111",
-      "--df-glow": "rgba(255,90,0,0.12)",
-      "--df-grid-line": "rgba(0,0,0,0.04)",
+      "--df-bg": "#e7e7e4",
+      "--df-bg-2": "#f0f0ec",
+      "--df-surface": "#f7f7f4",
+      "--df-surface-2": "#fcfcfa",
+      "--df-surface-hover": "#efefeb",
+      "--df-border": "rgba(0,0,0,0.10)",
+      "--df-border-strong": "rgba(0,0,0,0.28)",
+      "--df-text": "#161616",
+      "--df-muted": "#5a5a56",
+      "--df-muted-2": "#7a7a74",
+      "--df-accent": "#e85d10",
+      "--df-accent-2": "#161616",
+      "--df-glow": "rgba(232,93,16,0.08)",
+      "--df-grid-line": "rgba(0,0,0,0.035)",
       "--df-radius": "10px",
-      "--df-font": "var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace",
+      "--df-font": "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif",
       "--df-mono": "var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace",
-      "--df-shadow": "0 8px 0 rgba(0,0,0,0.12), 0 18px 30px rgba(0,0,0,0.08)",
+      "--df-shadow": "0 1px 2px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.06)",
     },
   },
   {
     id: "matrix",
-    name: "Matrix OLED",
-    short: "MX",
-    description: "Pure Black / Neon Emerald",
+    name: "Terminal",
+    short: "TRM",
+    description: "Pure black, phosphor green, no nonsense.",
     vars: {
       "--df-bg": "#000000",
-      "--df-bg-2": "#050805",
-      "--df-surface": "#050a06",
-      "--df-surface-2": "#08110a",
-      "--df-border": "rgba(0,255,128,0.18)",
-      "--df-border-strong": "rgba(0,255,128,0.45)",
-      "--df-text": "#d7ffe8",
-      "--df-muted": "#6fd89f",
-      "--df-muted-2": "#3f8f66",
-      "--df-accent": "#00ff7f",
-      "--df-accent-2": "#7dffbf",
-      "--df-glow": "rgba(0,255,127,0.18)",
-      "--df-grid-line": "rgba(0,255,128,0.05)",
-      "--df-radius": "12px",
+      "--df-bg-2": "#060806",
+      "--df-surface": "#0a0f0a",
+      "--df-surface-2": "#0f150f",
+      "--df-surface-hover": "#131c13",
+      "--df-border": "rgba(74, 222, 128, 0.16)",
+      "--df-border-strong": "rgba(74, 222, 128, 0.38)",
+      "--df-text": "#d7fbe3",
+      "--df-muted": "#7fbf96",
+      "--df-muted-2": "#4f8f68",
+      "--df-accent": "#4ade80",
+      "--df-accent-2": "#86efac",
+      "--df-glow": "rgba(74,222,128,0.10)",
+      "--df-grid-line": "rgba(74,222,128,0.04)",
+      "--df-radius": "10px",
       "--df-font": "var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace",
       "--df-mono": "var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace",
-      "--df-shadow": "0 0 0 1px rgba(0,255,128,0.08), 0 18px 50px rgba(0,0,0,0.7)",
+      "--df-shadow": "0 0 0 1px rgba(74,222,128,0.06), 0 12px 32px rgba(0,0,0,0.6)",
     },
   },
   {
     id: "vapor",
-    name: "Vapor",
-    short: "VP",
-    description: "Midnight Blue / Cyan & Magenta",
+    name: "Midnight",
+    short: "MDN",
+    description: "Deep navy, cyan accent, calm focus.",
     vars: {
-      "--df-bg": "#070816",
-      "--df-bg-2": "#0d1024",
-      "--df-surface": "#11162d",
-      "--df-surface-2": "#171d3a",
-      "--df-border": "rgba(120,160,255,0.16)",
-      "--df-border-strong": "rgba(0,240,255,0.45)",
-      "--df-text": "#f3f6ff",
-      "--df-muted": "#9aa6d6",
-      "--df-muted-2": "#6f7aa8",
-      "--df-accent": "#00f0ff",
-      "--df-accent-2": "#ff4fd8",
-      "--df-glow": "rgba(0,240,255,0.16)",
-      "--df-grid-line": "rgba(120,160,255,0.05)",
-      "--df-radius": "18px",
+      "--df-bg": "#0a0d16",
+      "--df-bg-2": "#101423",
+      "--df-surface": "#151a2b",
+      "--df-surface-2": "#1a2035",
+      "--df-surface-hover": "#202845",
+      "--df-border": "rgba(140, 165, 255, 0.14)",
+      "--df-border-strong": "rgba(103, 232, 249, 0.35)",
+      "--df-text": "#eef2ff",
+      "--df-muted": "#9aa6c7",
+      "--df-muted-2": "#6f7a9a",
+      "--df-accent": "#67e8f9",
+      "--df-accent-2": "#a78bfa",
+      "--df-glow": "rgba(103,232,249,0.10)",
+      "--df-grid-line": "rgba(140,165,255,0.04)",
+      "--df-radius": "14px",
       "--df-font": "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif",
       "--df-mono": "var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace",
-      "--df-shadow": "0 18px 60px rgba(0,0,0,0.5)",
+      "--df-shadow": "0 1px 2px rgba(0,0,0,0.3), 0 16px 40px rgba(0,0,0,0.35)",
     },
   },
 ];
@@ -127,4 +131,44 @@ export function loadThemeId(): ThemeId {
 export function saveThemeId(id: ThemeId) {
   if (typeof window === "undefined") return;
   window.localStorage.setItem("deckflow:theme", id);
+}
+
+export const CUSTOM_CSS_KEY = "deckflow:custom-css";
+
+export const CUSTOM_CSS_TEMPLATE = `/* DeckFlow Custom Theme
+   Paste this into the Custom CSS editor or upload as a .css file.
+   These variables override the active base theme.
+   Tip: share this file so others can import your theme.
+*/
+:root {
+  --df-bg: #0b0c0e;
+  --df-bg-2: #111316;
+  --df-surface: #15171a;
+  --df-surface-2: #191c20;
+  --df-surface-hover: #1d2126;
+  --df-border: rgba(255, 255, 255, 0.08);
+  --df-border-strong: rgba(255, 255, 255, 0.18);
+  --df-text: #f2f3f5;
+  --df-muted: #9a9da3;
+  --df-muted-2: #6f737a;
+  --df-accent: #f97316;
+  --df-accent-2: #3dd6c3;
+  --df-radius: 12px;
+  --df-font: ui-sans-serif, system-ui, sans-serif;
+  --df-mono: ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Optional: custom tweaks */
+/* body { background-image: radial-gradient(circle at top, #1a1a1a, #0b0c0e); } */
+`;
+
+export function loadCustomCss(): string {
+  if (typeof window === "undefined") return "";
+  return window.localStorage.getItem(CUSTOM_CSS_KEY) ?? "";
+}
+
+export function saveCustomCss(css: string) {
+  if (typeof window === "undefined") return;
+  if (css.trim()) window.localStorage.setItem(CUSTOM_CSS_KEY, css);
+  else window.localStorage.removeItem(CUSTOM_CSS_KEY);
 }

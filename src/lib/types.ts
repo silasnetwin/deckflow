@@ -104,6 +104,8 @@ export interface DeckConfig {
   layout: GridLayout;
   pages: DeckPage[];
   branding?: DeckBranding;
+  customCss?: string;
+  themeId?: string;
 }
 
 export const LAYOUT_SLOTS: Record<GridLayout, { cols: number; rows: number; slots: number }> = {

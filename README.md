@@ -1,178 +1,185 @@
 <div align="center">
 
-<img src="./public/logo.svg" alt="DeckFlow Logo" width="140" />
+<img src="./public/logo.svg" alt="DeckFlow logo" width="132" />
 
 # DeckFlow
-### by SilasNetwin
 
-**Ein ultra-poliertes, lokal laufendes Control Deck für PC, Smart Home & ESP32.**  
-*Touch-optimiert. Hardware-ready. 100% anpassbar.*
+### The local-first control deck that feels like real hardware.
 
-![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![ESP32](https://img.shields.io/badge/ESP32-Arduino_Ready-E7352C?style=for-the-badge&logo=espressif&logoColor=white)
-![Built with OpenCode](https://img.shields.io/badge/Built_with-OpenCode-111111?style=for-the-badge)
+A fast, beautiful, customizable control deck for your PC, webhooks, smart home, and daily workflows — running locally on **your** machine.
+
+<p>
+  <a href="https://github.com/silasnetwin/deckflow/stargazers"><img src="https://img.shields.io/github/stars/silasnetwin/deckflow?style=for-the-badge&logo=github&label=Star%20on%20GitHub&color=f97316" alt="Star on GitHub" /></a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/License-Apache_2.0-1f2937?style=for-the-badge" alt="License: Apache-2.0" />
+  <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Custom_CSS-Themes-f97316?style=for-the-badge" alt="Custom CSS Themes" />
+</p>
+
+<p>
+  <sub>Built by <a href="https://silasnet.win"><strong>SilasNetwin</strong></a> · <a href="https://github.com/silasnetwin/deckflow">github.com/silasnetwin/deckflow</a></sub>
+</p>
 
 </div>
 
 ---
 
-## Was ist DeckFlow?
+## Why DeckFlow?
 
-**DeckFlow** ist ein selbst gehostetes, browserbasiertes Macro-/Control-Deck (inspiriert von Stream Deck, Raycast & Teenage-Engineering-Ästhetik).  
-Es läuft lokal auf deinem Windows-PC und kann Aktionen direkt auf dem Host ausführen, Webhooks triggern, Live-Daten anzeigen und als UI-Quelle für ein **ESP32-2432S028R (Cheap Yellow Display)** dienen.
+Most control decks are either locked to proprietary hardware, trapped behind accounts, or too clunky to customize. **DeckFlow** is different:
 
-> Dieses Projekt wurde vollständig mit **OpenCode** und kostenlosen AI-Modellen entwickelt/iteriert.
+- **Local-first.** Your config lives on your machine (`deck-config.json`). No cloud lock-in.
+- **Fast by default.** Next.js App Router + clean token-based UI with crisp micro-interactions.
+- **Made to be yours.** Rename it, rebrand it, recolor it, or restyle the whole app with your own CSS theme.
+- **Actually useful.** Run commands, trigger webhooks, control media, fire hotkeys, chain macros, and monitor live data.
 
-## Highlights
+> If DeckFlow saves you time, consider giving it a ⭐ on GitHub — it helps the project a lot.
 
-- **Deck + Edit Mode**: Ablenkungsfreies Control-Deck und visueller Editor im selben UI
-- **Multi-Step-Makros**: Aktionen nacheinander ausführen (Command → Delay → Hotkey → Webhook)
-- **Windows-Steuerung**: Commands, Media Keys, Mic Mute, Lock PC, globale Hotkeys (SendKeys/PowerShell)
-- **Live-Widgets**: CPU/RAM, Ping/Online-Status, Wetter (Open-Meteo), Crypto (CoinGecko), JSON-API-Reader
-- **Theme Engine**: `Obsidian`, `TE-01`, `Matrix OLED`, `Vapor` (persistiert lokal)
-- **Custom Branding**: App-Name, Untertitel, eigenes Logo (Upload/Builtin), Card Styles (`Glass Glow`, `Solid Tactile`, `Minimal Outline`, `Cyber Grid`)
-- **Custom Button-Icons**: Lucide Icons, Emoji oder eigenes Bild (PNG/GIF/SVG/Data-URL) inkl. Größe/Deckkraft
-- **Drag & Drop**: Buttons im Edit-Modus per Drag-and-Drop umsortieren
-- **Command Palette**: `Ctrl+K` / `Cmd+K` für schnelles Suchen & Ausführen
-- **ESP32 Hardware-Simulator**: 3D/Flat Preview des 2.8" CYD inkl. **Firmware-Export (.ino)**
-- **ESP32-Ready API**: Kompaktes Layout-JSON + Execute-Endpoint für Arduino/TFT_eSPI
+## Features
 
-## Tech Stack
+### ⚡ Instant Actions
+Trigger the things you do every day in one tap/click:
+- **Webhooks** (`GET`/`POST`) for smart home, APIs, automations
+- **Commands** for local Windows workflows and scripts
+- **Hotkeys** (SendKeys) for app shortcuts
+- **Windows Media & System Controls**: play/pause, next/prev, volume, mute, mic mute, lock PC
 
-- **Frontend:** Next.js (App Router), React, TypeScript, Tailwind CSS v4
-- **Icons:** Lucide React
-- **Backend (lokal):** Next.js Route Handlers (`/api/*`)
-- **Storage:** lokale `deck-config.json` (wird beim ersten Start automatisch erstellt)
-- **Hardware Target:** ESP32-2432S028R (2.8" CYD, 320x240)
+### 🔁 Multi-Step Macros
+Chain multiple actions into one button with per-step delays. Perfect for "start work mode", "stream setup", or multi-app routines.
 
-## Schnellstart (lokal)
+### 📡 Live Widgets
+Turn buttons into live tiles:
+- **Server / Website Ping**
+- **Weather** (Open-Meteo)
+- **Crypto price** (CoinGecko)
+- **JSON API reader** (extract a value via JSON path)
+
+### 🎨 Custom CSS Theme Engine
+DeckFlow ships with a clean, Astryx-inspired token architecture (`--df-*` CSS variables). You can:
+- Switch built-in base themes (Obsidian, Paper, Terminal, Midnight)
+- **Upload a `.css` theme file**
+- **Edit CSS live** in the built-in editor (applies instantly)
+- **Download a CSS template** and share your theme with others
+- Save custom CSS in local storage and include it in config export/import
+
+### ⌨️ Command Palette (`Ctrl+K`)
+Jump to pages, run actions, switch themes, and move fast without clicking around.
+
+### 🧩 Built for real workflows
+- **Deck / Edit mode** (clean editing without cluttering the deck)
+- **Drag & drop** button reorder in Edit mode
+- **Multiple pages** with quick switching
+- **Layouts:** 3×2, 4×2, 5×3
+- **Config export/import** (JSON)
+- **Custom branding** (app name, subtitle, logo, card style)
+- **Silent Windows autostart scripts** included (`scripts/`)
+
+## Quick Start
 
 ```bash
+# install
 npm install
+
+# run dev server
 npm run dev
 ```
 
-Öffne danach:
+Open [http://localhost:3000](http://localhost:3000).
 
-- Lokal: `http://localhost:3000`
-- Im WLAN (Handy/Tablet): `http://<deine-pc-ip>:3000`
-
-### Dev-Server im lokalen Netzwerk (für Handy/Tablet)
+### Run on your local network (phone/tablet)
 
 ```bash
 npm run dev -- -H 0.0.0.0
 ```
 
-> Tipp: Wenn das Handy nicht verbinden kann, ggf. Windows-Firewall für Port `3000` freigeben.
+Then open `http://<your-pc-ip>:3000` on your device (allow port 3000 through Windows Firewall if needed).
 
-### Windows Silent-Start (Hintergrund / Autostart)
+## Windows Silent Start (background / autostart)
 
-Im Ordner `scripts/` liegen fertige Start-Skripte:
+The `scripts/` folder includes ready-to-use launchers:
 
-- `scripts/start-deckflow.bat` – startet DeckFlow sichtbar (gut zum Debuggen)
-- `scripts/start-deckflow-hidden.vbs` – startet DeckFlow **unsichtbar im Hintergrund**
+- `scripts/start-deckflow.bat` — starts DeckFlow in a visible terminal (good for debugging)
+- `scripts/start-deckflow-hidden.vbs` — starts DeckFlow **silently in the background**
 
-**Doppelklick:** einfach `start-deckflow-hidden.vbs` ausführen.
+**Autostart (optional):**
+1. Press `Win + R`
+2. Enter `shell:startup`
+3. Place a shortcut to `scripts/start-deckflow-hidden.vbs` in the Startup folder
 
-**Windows Autostart (optional):**
-1. `Win + R` drücken
-2. `shell:startup` eingeben
-3. Verknüpfung zu `scripts/start-deckflow-hidden.vbs` in den Autostart-Ordner legen
+## Create & Share a Custom CSS Theme
 
-So läuft DeckFlow nach dem Login im Hintergrund und dein ESP32 kann jederzeit auf die lokale API zugreifen.
+DeckFlow's UI is driven by CSS custom properties. That means you can reskin the entire app by overriding tokens.
 
-## Bedienung (kurz)
+1. Open **Theme → Custom CSS** in the app
+2. Click **Download CSS template** (or start from scratch)
+3. Edit values live (colors, radii, fonts, surfaces, borders)
+4. Save/export your config, or share the `.css` file
 
-- **DECK**: Buttons ausführen / Widgets refreshen
-- **EDIT**: Slot anklicken → Drawer bearbeiten (Label, Icon/Emoji/Bild, Farbe, Größe, Aktion)
-- **Drag & Drop**: Im Edit-Modus Buttons auf andere Slots ziehen (tauschen)
-- **Ctrl+K**: Command Palette öffnen
-- **Branding / Design** (Edit-Modus): App-Name, Untertitel, Logo, Card-Style anpassen
-- **Export / Import Config**: Deck als JSON sichern/laden
+Example:
 
-## Action-Typen
-
-- `command` – lokaler Windows-Befehl/Programmstart (`child_process`)
-- `webhook` – HTTP GET/POST Request
-- `media` – Windows Media/System Controls (Play/Pause, Next/Prev, Volume, Mic Mute, Lock PC)
-- `hotkey` – Tastenkombinationen via PowerShell/SendKeys
-- `macro` – mehrere Steps mit Delay
-- `widget` – Live-Daten (Ping, Wetter, Crypto, JSON-API, System-Stats)
-- `stats` – CPU/RAM Live-Monitor
-
-## API Endpoints
-
-### `GET /api/config` / `POST /api/config`
-Lädt/speichert die komplette Deck-Konfiguration (`deck-config.json`).
-
-### `POST /api/execute`
-Führt Aktionen aus (Command/Webhook/Media/Hotkey/Macro).
-
-```json
-{ "action": { "type": "command", "command": "calc" } }
+```css
+:root {
+  --df-bg: #0a0a0a;
+  --df-surface: #141414;
+  --df-surface-hover: #1b1b1b;
+  --df-border: rgba(255, 255, 255, 0.10);
+  --df-text: #f5f5f5;
+  --df-muted: #9a9a9a;
+  --df-accent: #22c55e;
+  --df-radius: 10px;
+}
 ```
 
-```json
-{ "action": { "type": "hotkey", "hotkeyKeys": "^+m" } }
-```
+**Tip:** Keep contrast high and borders subtle. The best DeckFlow themes feel calm, precise, and intentional.
 
-ESP32/Client-Shortcut per Button-ID:
+## Local API (for power users / integrations)
 
-```json
-{ "buttonId": "<id-aus-layout>" }
-```
+DeckFlow exposes a small local API (used by the UI):
 
-### `GET /api/stats`
-Liefert CPU/RAM/Host-Infos.
+- `GET /api/config` / `POST /api/config` — read/write deck config
+- `POST /api/execute` — execute an action (`webhook`, `command`, `media`, `hotkey`, `macro`)
+- `POST /api/widget` — resolve widget data (ping/weather/crypto/json)
+- `GET /api/stats` — local system stats
+- `GET /api/esp32/layout` — compact active 3×2 layout JSON (silent dev/integration endpoint)
 
-### `POST /api/widget`
-Liefert Live-Widget-Daten (Ping/Wetter/Crypto/JSON).
+## Tech Stack
 
-### `GET /api/esp32/layout`
-Kompaktes **3x2** Layout für den ESP32 (Labels, Farben, Icon, Action/Widget-Metadaten, IDs).
+- **Next.js** (App Router)
+- **TypeScript**
+- **Tailwind CSS v4**
+- **Lucide Icons**
+- Local JSON config persistence (`deck-config.json`)
 
-## Arduino / ESP32 Integration (ESP32-2432S028R / CYD)
-
-1. Starte DeckFlow lokal im WLAN (`npm run dev -- -H 0.0.0.0`)
-2. Öffne im Deck den **HARDWARE**-Simulator
-3. Klicke **Export ESP32 Firmware (.ino)**
-4. Trage in der `.ino` deine WLAN-Daten und die PC-IP ein
-5. Flashen mit Arduino IDE / PlatformIO (TFT_eSPI + ArduinoJson erforderlich)
-
-Der ESP32 lädt das Layout von `/api/esp32/layout` und sendet Button-Touches an `/api/execute`.
-
-## Sicherheitshinweis
-
-DeckFlow kann **lokale Windows-Befehle** ausführen (bewusst, für lokalen Einsatz).  
-Nutze das Projekt nur in vertrauenswürdigen Netzwerken und prüfe Actions/Commands, bevor du sie übernimmst.
-
-## Projektstruktur (Auszug)
+## Project Structure
 
 ```text
 src/
-  app/
-    api/
-      config/route.ts
-      execute/route.ts
-      stats/route.ts
-      widget/route.ts
-      esp32/layout/route.ts
-  components/
-    DeckApp.tsx
-    ButtonEditor.tsx
-    CommandPalette.tsx
-    HardwarePreview.tsx
-  lib/
-    config.ts
-    types.ts
-    themes.ts
-    sound.ts
+  app/                 # Next.js app router + API routes
+  components/          # Deck UI, editor, command palette
+  lib/                 # config, actions, themes, types, utils
+public/
+  logo.svg             # DeckFlow signature logo
+scripts/               # Windows visible/hidden launch scripts
 ```
 
-## Credits
+## Contributing
 
-- Built by **SilasNetwin**
-- Entwickelt mit **OpenCode** + kostenlosen AI-Modellen
-- Inspiriert von Teenage Engineering, Raycast und modernen Maker-Setups
+Issues and pull requests are welcome. If you build a great custom CSS theme, share it in the repo discussions/issues — the goal is to make DeckFlow the most personal control deck on the web.
+
+## License & Attribution
+
+DeckFlow is licensed under the **Apache License 2.0** (see [`LICENSE`](./LICENSE)).
+
+**Attribution (required):** DeckFlow was created by **[SilasNetwin](https://silasnet.win)**.  
+If you copy, modify, fork, or redistribute this project, you must retain the copyright notice, the [`NOTICE`](./NOTICE) file, and a visible link to the original repository:
+
+**https://github.com/silasnetwin/deckflow**
+
+---
+
+<div align="center">
+  <sub>Built with care by <a href="https://silasnet.win">SilasNetwin</a> · <a href="https://github.com/silasnetwin/deckflow">Star the repo</a> if you want to support the project.</sub>
+</div>

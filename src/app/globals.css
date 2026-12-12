@@ -1,18 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  --background: #09090b;
-  --foreground: #f5f5f5;
+  /* DeckFlow token architecture (Astryx-inspired, CSS custom properties) */
+  --df-bg: #0b0c0e;
+  --df-bg-2: #111316;
+  --df-surface: #15171a;
+  --df-surface-2: #191c20;
+  --df-surface-hover: #1d2126;
+  --df-border: rgba(255, 255, 255, 0.08);
+  --df-border-strong: rgba(255, 255, 255, 0.18);
+  --df-text: #f2f3f5;
+  --df-muted: #9a9da3;
+  --df-muted-2: #6f737a;
+  --df-accent: #f97316;
+  --df-accent-2: #3dd6c3;
+  --df-glow: rgba(249, 115, 22, 0.12);
+  --df-grid-line: rgba(255, 255, 255, 0.02);
+  --df-radius: 12px;
+  --df-radius-sm: 8px;
+  --df-shadow: 0 1px 2px rgba(0,0,0,0.24), 0 12px 32px rgba(0,0,0,0.28);
+  --df-font: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --df-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -22,63 +35,64 @@ body {
 }
 
 body {
-  background: #09090b;
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  margin: 0;
+  background: var(--df-bg);
+  color: var(--df-text);
+  font-family: var(--df-font);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 
-/* Subtle grid texture */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, black 30%, transparent 100%);
-  z-index: 0;
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
 button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
   -webkit-tap-highlight-color: transparent;
 }
 
+button,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--df-accent) 28%, transparent);
+  color: white;
+}
+
 /* Scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(128,128,128,0.22);
+  border: 2px solid transparent;
+  background-clip: padding-box;
   border-radius: 999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.18);
+::-webkit-scrollbar-thumb:hover { background: rgba(128,128,128,0.38); background-clip: padding-box; }
+
+@keyframes df-fade-up {
+  from { opacity: 0; transform: translateY(6px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes df-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.df-pressable {
+  transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, color 140ms ease;
 }
-
-input[type="color"] {
-  -webkit-appearance: none;
-  appearance: none;
-  border: none;
-  background: transparent;
-  padding: 0;
+.df-pressable:active {
+  transform: translateY(1px) scale(0.997);
 }

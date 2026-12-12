@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Command, CornerDownLeft, LayoutGrid, MonitorSmartphone, Moon, Play, Search } from "lucide-react";
+import { Command, CornerDownLeft, LayoutGrid, Moon, Play, Search } from "lucide-react";
 import type { DeckConfig } from "@/lib/types";
 import { THEMES, type ThemeId } from "@/lib/themes";
 import { getIcon } from "@/lib/icons";
@@ -24,7 +24,6 @@ export function CommandPalette({
   onSelectTheme,
   onRunButton,
   onToggleMode,
-  onToggleHardware,
 }: {
   open: boolean;
   onClose: () => void;
@@ -34,7 +33,6 @@ export function CommandPalette({
   onSelectTheme: (id: ThemeId) => void;
   onRunButton: (pageId: string, slotIndex: number) => void;
   onToggleMode: (mode: "deck" | "edit") => void;
-  onToggleHardware: () => void;
 }) {
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
@@ -82,15 +80,14 @@ export function CommandPalette({
       });
     }
     list.push(
-      { id: "action:deck", kind: "action", title: "Modus: Deck", subtitle: "Zum Deck-Modus wechseln", icon: "Play", run: () => onToggleMode("deck") },
-      { id: "action:edit", kind: "action", title: "Modus: Edit", subtitle: "Zum Edit-Modus wechseln", icon: "LayoutGrid", run: () => onToggleMode("edit") },
-      { id: "action:hardware", kind: "action", title: "Hardware View umschalten", subtitle: "ESP32 2.8\" CYD Preview", icon: "MonitorSmartphone", run: () => onToggleHardware() },
+      { id: "action:deck", kind: "action", title: "Mode: Deck", subtitle: "Switch to deck mode", icon: "Play", run: () => onToggleMode("deck") },
+      { id: "action:edit", kind: "action", title: "Mode: Edit", subtitle: "Switch to edit mode", icon: "LayoutGrid", run: () => onToggleMode("edit") },
     );
 
     const needle = q.trim().toLowerCase();
     if (!needle) return list.slice(0, 18);
     return list.filter((it) => `${it.title} ${it.subtitle} ${it.kind}`.toLowerCase().includes(needle)).slice(0, 24);
-  }, [config.pages, onRunButton, onSelectPage, onSelectTheme, onToggleHardware, onToggleMode, q, themeId]);
+  }, [config.pages, onRunButton, onSelectPage, onSelectTheme, onToggleMode, q, themeId]);
 
   useEffect(() => { setActive(0); }, [q]);
 
@@ -125,7 +122,7 @@ export function CommandPalette({
 
         <div className="max-h-[55vh] overflow-y-auto p-2">
           {items.length === 0 && (
-            <div className="px-3 py-8 text-center text-sm" style={{ color: "var(--df-muted)" }}>Keine Treffer.</div>
+            <div className="px-3 py-8 text-center text-sm" style={{ color: "var(--df-muted)" }}>No results.</div>
           )}
           {items.map((item, idx) => {
             const Icon = getIcon(item.icon ?? (item.kind === "page" ? "LayoutGrid" : item.kind === "theme" ? "Moon" : "Command"));

@@ -10,10 +10,10 @@ import {
   Download,
   Grip,
   HardDrive,
+  Info,
   LayoutGrid,
   Maximize,
   Minimize,
-  MonitorSmartphone,
   Pencil,
   Play,
   Plus,
@@ -29,9 +29,8 @@ import { ACCENT_PRESETS, LAYOUT_SLOTS, type DeckAction, type DeckButton, type De
 import { getIcon } from "@/lib/icons";
 import { ButtonEditor } from "@/components/ButtonEditor";
 import { isSoundEnabled, playDeckSound, toggleSoundEnabled } from "@/lib/sound";
-import { THEMES, getThemeById, loadThemeId, saveThemeId, type ThemeId } from "@/lib/themes";
+import { THEMES, getThemeById, loadThemeId, saveThemeId, loadCustomCss, saveCustomCss, CUSTOM_CSS_TEMPLATE, type ThemeId } from "@/lib/themes";
 import { CommandPalette } from "@/components/CommandPalette";
-import { HardwarePreview } from "@/components/HardwarePreview";
 import { BrandLogo } from "@/components/BrandLogo";
 
 type Mode = "deck" | "edit";
@@ -102,188 +101,6 @@ function normalizePageButtons(buttons: (DeckButton | null)[], slots: number): (D
   return next;
 }
 
-function generateEsp32Sketch(host: string, pageName: string) {
-  return `/*
-  DeckFlow ESP32 Firmware (CYD / ESP32-2432S028R)
-  Generated for page: ${pageName}
-  Host: ${host}
-
-  What it does:
-  - Connects to WiFi
-  - Fetches 3x2 layout from /api/esp32/layout
-  - Renders buttons on TFT_eSPI display
-  - Sends POST /api/execute { "buttonId": "<id>" } on touch
-
-  Libraries:
-  - TFT_eSPI (configured for ESP32-2432S028R / ILI9341)
-  - ArduinoJson
-  - WiFi + HTTPClient (ESP32 Arduino core)
-*/
-
-#include <WiFi.h>
-#include <HTTPClient.h>
-#include <ArduinoJson.h>
-#include <TFT_eSPI.h>
-#include <XPT2046_Touchscreen.h>
-
-// ====== CONFIG ======
-#define WIFI_SSID "YOUR_WIFI_SSID"
-#define WIFI_PASS "YOUR_WIFI_PASSWORD"
-#define DECK_HOST "http://${host}"   // e.g. http://192.168.178.42:3000
-
-// Touch pins for CYD (ESP32-2432S028R)
-#define XPT2046_IRQ 36
-#define XPT2046_MOSI 32
-#define XPT2046_MISO 39
-#define XPT2046_CLK 25
-#define XPT2046_CS 33
-
-TFT_eSPI tft = TFT_eSPI();
-SPIClass touchSPI = SPIClass(VSPI);
-XPT2046_Touchscreen touch(XPT2046_CS, XPT2046_IRQ);
-
-struct DeckButton {
-  String id;
-  String label;
-  String colorHex;
-  String type;
-  bool used;
-};
-
-DeckButton buttons[6];
-unsigned long lastFetch = 0;
-
-uint16_t hexTo565(const String& hex) {
-  String h = hex;
-  if (h.startsWith("#")) h = h.substring(1);
-  if (h.length() != 6) return TFT_DARKGREY;
-  long v = strtol(h.c_str(), NULL, 16);
-  uint8_t r = (v >> 16) & 0xFF;
-  uint8_t g = (v >> 8) & 0xFF;
-  uint8_t b = v & 0xFF;
-  return tft.color565(r, g, b);
-}
-
-void fetchLayout() {
-  if (WiFi.status() != WL_CONNECTED) return;
-  HTTPClient http;
-  http.begin(String(DECK_HOST) + "/api/esp32/layout");
-  int code = http.GET();
-  if (code == 200) {
-    String payload = http.getString();
-    DynamicJsonDocument doc(8192);
-    if (!deserializeJson(doc, payload)) {
-      JsonArray arr = doc["buttons"].as<JsonArray>();
-      for (int i = 0; i < 6; i++) {
-        buttons[i] = DeckButton{"", "", "#333333", "none", false};
-      }
-      int i = 0;
-      for (JsonObject b : arr) {
-        if (i >= 6) break;
-        buttons[i].id = b["id"].isNull() ? "" : String((const char*)b["id"]);
-        buttons[i].label = b["label"] | "";
-        buttons[i].colorHex = b["color"] | "#333333";
-        buttons[i].type = b["type"] | "none";
-        buttons[i].used = buttons[i].id.length() > 0 || buttons[i].label.length() > 0;
-        i++;
-      }
-    }
-  }
-  http.end();
-}
-
-void drawDeck() {
-  tft.fillScreen(TFT_BLACK);
-  tft.setTextColor(TFT_WHITE, TFT_BLACK);
-  tft.drawString("DeckFlow", 8, 6, 2);
-  tft.drawString("SilasNetwin", 240, 6, 2);
-
-  const int cols = 3;
-  const int rows = 2;
-  const int pad = 8;
-  const int top = 28;
-  const int w = (320 - pad * (cols + 1)) / cols;
-  const int h = (240 - top - pad * (rows + 1)) / rows;
-
-  for (int i = 0; i < 6; i++) {
-    int col = i % cols;
-    int row = i / cols;
-    int x = pad + col * (w + pad);
-    int y = top + pad + row * (h + pad);
-    uint16_t accent = hexTo565(buttons[i].colorHex);
-    tft.drawRoundRect(x, y, w, h, 10, accent);
-    tft.fillRoundRect(x + 1, y + 1, w - 2, h - 2, 9, TFT_BLACK);
-    tft.drawRoundRect(x, y, w, h, 10, accent);
-    tft.setTextColor(accent, TFT_BLACK);
-    tft.drawCentreString(buttons[i].label.length() ? buttons[i].label : "-", x + w / 2, y + h / 2 - 8, 2);
-    tft.setTextColor(TFT_DARKGREY, TFT_BLACK);
-    tft.drawCentreString(buttons[i].type, x + w / 2, y + h / 2 + 10, 1);
-  }
-}
-
-void executeButton(const String& id) {
-  if (id.length() == 0 || WiFi.status() != WL_CONNECTED) return;
-  HTTPClient http;
-  http.begin(String(DECK_HOST) + "/api/execute");
-  http.addHeader("Content-Type", "application/json");
-  String body = String("{\"buttonId\":\"") + id + "\"}";
-  http.POST(body);
-  http.end();
-}
-
-void setup() {
-  Serial.begin(115200);
-  tft.init();
-  tft.setRotation(1); // landscape 320x240
-
-  touchSPI.begin(XPT2046_CLK, XPT2046_MISO, XPT2046_MOSI, XPT2046_CS);
-  touch.begin(touchSPI);
-  touch.setRotation(1);
-
-  tft.fillScreen(TFT_BLACK);
-  tft.setTextColor(TFT_WHITE, TFT_BLACK);
-  tft.drawString("Connecting WiFi...", 10, 110, 2);
-
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
-  while (WiFi.status() != WL_CONNECTED) { delay(300); Serial.print("."); }
-
-  fetchLayout();
-  drawDeck();
-}
-
-void loop() {
-  if (millis() - lastFetch > 15000) { // refresh layout every 15s
-    fetchLayout();
-    drawDeck();
-    lastFetch = millis();
-  }
-
-  if (touch.tirqTouched() && touch.touched()) {
-    TS_Point p = touch.getPoint();
-    // Calibrate these values for your panel if needed
-    int x = map(p.x, 200, 3700, 0, 320);
-    int y = map(p.y, 240, 3800, 0, 240);
-
-    const int cols = 3, rows = 2, pad = 8, top = 28;
-    const int w = (320 - pad * (cols + 1)) / cols;
-    const int h = (240 - top - pad * (rows + 1)) / rows;
-    for (int i = 0; i < 6; i++) {
-      int col = i % cols;
-      int row = i / cols;
-      int bx = pad + col * (w + pad);
-      int by = top + pad + row * (h + pad);
-      if (x >= bx && x <= bx + w && y >= by && y <= by + h) {
-        executeButton(buttons[i].id);
-        delay(250);
-        break;
-      }
-    }
-  }
-  delay(20);
-}
-`;
-}
-
 export default function DeckApp() {
   const [config, setConfig] = useState<DeckConfig | null>(null);
   const [mode, setMode] = useState<Mode>("deck");
@@ -302,9 +119,11 @@ export default function DeckApp() {
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [dragOver, setDragOver] = useState<number | null>(null);
   const [themeId, setThemeId] = useState<ThemeId>("obsidian");
-  const [hardwareView, setHardwareView] = useState(false);
+  const [customCss, setCustomCss] = useState("");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [brandingOpen, setBrandingOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [themeModalOpen, setThemeModalOpen] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastId = useRef(0);
   const didDragRef = useRef(false);
@@ -323,6 +142,12 @@ export default function DeckApp() {
         const res = await fetch("/api/config", { cache: "no-store" });
         const data = (await res.json()) as DeckConfig;
         setConfig(data);
+        if (data.themeId && (data.themeId === "obsidian" || data.themeId === "te01" || data.themeId === "matrix" || data.themeId === "vapor")) {
+          setThemeId(data.themeId);
+        }
+        if (typeof data.customCss === "string" && data.customCss.trim() && !loadCustomCss().trim()) {
+          setCustomCss(data.customCss);
+        }
       } catch {
         pushToast("error", "Failed to load config");
       }
@@ -346,6 +171,7 @@ export default function DeckApp() {
   useEffect(() => {
     setSoundOn(isSoundEnabled());
     setThemeId(loadThemeId());
+    setCustomCss(loadCustomCss());
     const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", onFs);
     onFs();
@@ -379,6 +205,17 @@ export default function DeckApp() {
     document.body.style.background = theme.vars["--df-bg"];
     document.documentElement.style.background = theme.vars["--df-bg"];
   }, [theme]);
+
+  useEffect(() => {
+    saveCustomCss(customCss);
+    let el = document.getElementById("deckflow-custom-css") as HTMLStyleElement | null;
+    if (!el) {
+      el = document.createElement("style");
+      el.id = "deckflow-custom-css";
+      document.head.appendChild(el);
+    }
+    el.textContent = customCss;
+  }, [customCss]);
 
   const visibleSlots = useMemo(() => {
     const slots = layoutDef.slots;
@@ -489,10 +326,15 @@ export default function DeckApp() {
   const persist = useCallback(async (next: DeckConfig, toast = false) => {
     setSaving(true);
     try {
+      const merged: DeckConfig = {
+        ...next,
+        customCss: localStorage.getItem("deckflow:custom-css") || "",
+        themeId: localStorage.getItem("deckflow:theme") || "obsidian",
+      };
       const res = await fetch("/api/config", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(next),
+        body: JSON.stringify(merged),
       });
       if (!res.ok) throw new Error("save failed");
       setLastSavedAt(Date.now());
@@ -698,30 +540,17 @@ export default function DeckApp() {
     setSelectedSlot(null);
   };
 
-  const exportFirmware = () => {
-    const host = window.location.host;
-    const page = activePage;
-    const sketch = generateEsp32Sketch(host, page?.name ?? "DeckFlow");
-    const blob = new Blob([sketch], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "deckflow-esp32-cyd.ino";
-    a.click();
-    URL.revokeObjectURL(url);
-    pushToast("ok", "ESP32 Firmware (.ino) exportiert");
-  };
-
   const exportConfig = () => {
     if (!config) return;
-    const blob = new Blob([JSON.stringify(config, null, 2)], { type: "application/json" });
+    const exportData: DeckConfig = { ...config, customCss, themeId };
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = "deckflow-config.json";
     a.click();
     URL.revokeObjectURL(url);
-    pushToast("ok", "Config exportiert");
+    pushToast("ok", "Config exported");
   };
 
   const importConfig = async (file: File) => {
@@ -773,10 +602,10 @@ export default function DeckApp() {
 
   if (!config || !activePage) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#09090b] text-white">
-        <div className="flex items-center gap-3 text-[#A1A1A1]">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/10 border-t-[#FF6A00]" />
-          <span className="font-mono text-sm tracking-wide">BOOTING DECKFLOW...</span>
+      <div className="flex min-h-screen items-center justify-center" style={{ background: "var(--df-bg)", color: "var(--df-text)" }}>
+        <div className="flex items-center gap-3" style={{ color: "var(--df-muted)" }}>
+          <div className="h-5 w-5 animate-spin rounded-full border-2" style={{ borderColor: "var(--df-border)", borderTopColor: "var(--df-accent)" }} />
+          <span className="font-mono text-sm tracking-wide">BOOTING DECKFLOW</span>
         </div>
       </div>
     );
@@ -804,7 +633,7 @@ export default function DeckApp() {
         <header className="mb-5 flex flex-col gap-4 rounded-2xl border px-4 py-4 backdrop-blur-md sm:px-5" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-bg-2) 82%, transparent)", boxShadow: "var(--df-shadow)" }}>
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border" style={{ borderColor: "color-mix(in srgb, var(--df-accent) 35%, transparent)", background: "color-mix(in srgb, var(--df-accent) 10%, transparent)", boxShadow: "0 0 24px var(--df-glow)" }}>
+              <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border" style={{ borderColor: "color-mix(in srgb, var(--df-accent) 35%, transparent)", background: "color-mix(in srgb, var(--df-accent) 10%, transparent)", boxShadow: "0 1px 2px rgba(0,0,0,0.2)" }}>
                 {branding.logoMode === "upload" && branding.logoDataUrl ? (
                   <img src={branding.logoDataUrl} alt="Logo" className="h-full w-full object-cover" />
                 ) : branding.logoMode === "none" ? (
@@ -890,13 +719,13 @@ export default function DeckApp() {
               </div>
 
               <button
-                onClick={() => setHardwareView((v) => !v)}
+                onClick={() => setAboutOpen(true)}
                 className="flex items-center gap-2 rounded-xl border px-3 py-2.5 text-[11px] font-semibold tracking-wider transition-all active:scale-[0.97]"
-                style={hardwareView ? { borderColor: "color-mix(in srgb, var(--df-accent) 40%, transparent)", background: "color-mix(in srgb, var(--df-accent) 12%, transparent)", color: "var(--df-text)" } : { borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 70%, transparent)", color: "var(--df-muted)" }}
-                title={'ESP32 2.8" CYD Hardware Preview'}
+                style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 70%, transparent)", color: "var(--df-muted)" }}
+                title="About DeckFlow"
               >
-                <MonitorSmartphone className="h-4 w-4" />
-                <span className="hidden sm:inline">HARDWARE</span>
+                <Info className="h-4 w-4" />
+                <span className="hidden sm:inline">ABOUT</span>
               </button>
 
               <button
@@ -936,15 +765,25 @@ export default function DeckApp() {
               <button
                 key={t.id}
                 onClick={() => { setThemeId(t.id); saveThemeId(t.id); }}
-                className="rounded-lg border px-3 py-1.5 text-[10px] font-semibold tracking-wider transition-all active:scale-[0.97]"
+                className="rounded-md border px-3 py-1.5 text-[10px] font-semibold tracking-wider transition-all active:scale-[0.98]"
                 style={themeId === t.id
-                  ? { borderColor: "color-mix(in srgb, var(--df-accent) 45%, transparent)", background: "color-mix(in srgb, var(--df-accent) 12%, transparent)", color: "var(--df-text)" }
+                  ? { borderColor: "color-mix(in srgb, var(--df-accent) 45%, transparent)", background: "color-mix(in srgb, var(--df-accent) 10%, transparent)", color: "var(--df-text)" }
                   : { borderColor: "var(--df-border)", background: "transparent", color: "var(--df-muted)" }}
                 title={t.description}
               >
                 {t.name}
               </button>
             ))}
+            <button
+              onClick={() => setThemeModalOpen(true)}
+              className="rounded-md border px-3 py-1.5 text-[10px] font-semibold tracking-wider transition-all active:scale-[0.98]"
+              style={customCss.trim()
+                ? { borderColor: "color-mix(in srgb, var(--df-accent-2) 45%, transparent)", background: "color-mix(in srgb, var(--df-accent-2) 10%, transparent)", color: "var(--df-text)" }
+                : { borderColor: "var(--df-border)", background: "transparent", color: "var(--df-muted)" }}
+              title="Custom CSS theme editor"
+            >
+              Custom CSS
+            </button>
             <span className="ml-auto hidden text-[10px] font-mono tracking-wider md:inline" style={{ color: "var(--df-muted-2)" }}>{theme.description}</span>
           </div>
         </header>
@@ -1059,17 +898,6 @@ export default function DeckApp() {
         <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
           {/* Grid */}
           <div className="min-w-0 flex-1">
-            {hardwareView ? (
-              <HardwarePreview
-                pageName={activePage.name}
-                buttons={visibleSlots.slice(0, 6)}
-                widgetData={widgetData}
-                stats={stats}
-                pressedId={pressedId}
-                onPress={(slotIndex) => void handleSlotClick(slotIndex)}
-                onExportFirmware={exportFirmware}
-              />
-            ) : (
             <div
               className="grid gap-3 sm:gap-4"
               style={{
@@ -1356,11 +1184,10 @@ export default function DeckApp() {
                 );
               })}
             </div>
-            )}
 
             <div className="mt-4 flex items-center justify-between px-1 text-[10px] font-mono tracking-[0.16em]" style={{ color: "var(--df-muted-2)" }}>
               <span className="flex items-center gap-2">
-                <span className="inline-block h-1 w-1 rounded-full bg-[#FF6A00]" />
+                <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: "var(--df-accent)" }} />
                 {mode === "deck" ? "DECK MODE — TAP A BUTTON TO EXECUTE / REFRESH WIDGET" : "EDIT MODE — CLICK TO EDIT · DRAG TO REORDER"}
               </span>
               <span className="hidden sm:inline">
@@ -1573,19 +1400,135 @@ export default function DeckApp() {
           })();
         }}
         onToggleMode={(nextMode) => { setMode(nextMode); setPaletteOpen(false); }}
-        onToggleHardware={() => { setHardwareView((v) => !v); setPaletteOpen(false); }}
       />
 
+
+      {/* Footer */}
+      <footer className="mt-6 flex items-center justify-between gap-4 border-t px-1 pt-4 text-[10px] font-mono tracking-[0.12em]" style={{ borderColor: "var(--df-border)", color: "var(--df-muted-2)" }}>
+        <span>DECKFLOW v1.0</span>
+        <a href="https://github.com/silasnetwin/deckflow" target="_blank" rel="noreferrer" className="transition-colors hover:opacity-100" style={{ color: "var(--df-muted)" }}>
+          Built by <span style={{ color: "var(--df-text)" }}>SilasNetwin</span> · GitHub
+        </a>
+      </footer>
+
+      {/* Theme / Custom CSS modal */}
+      {themeModalOpen && (
+        <div className="fixed inset-0 z-[75] flex items-center justify-center px-4" onMouseDown={() => setThemeModalOpen(false)}>
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+          <div className="relative flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border" style={{ borderColor: "var(--df-border-strong)", background: "color-mix(in srgb, var(--df-bg-2) 96%, black)", color: "var(--df-text)" }} onMouseDown={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: "var(--df-border)" }}>
+              <div>
+                <div className="text-sm font-semibold tracking-wide">Theme & Custom CSS</div>
+                <div className="mt-1 text-[11px]" style={{ color: "var(--df-muted)" }}>Pick a base theme, then override tokens with your own CSS. Changes apply live.</div>
+              </div>
+              <button onClick={() => setThemeModalOpen(false)} className="rounded-lg p-2" style={{ color: "var(--df-muted)" }}><X className="h-4 w-4" /></button>
+            </div>
+            <div className="grid min-h-0 flex-1 gap-0 md:grid-cols-[260px_minmax(0,1fr)]">
+              <div className="border-b p-4 md:border-b-0 md:border-r" style={{ borderColor: "var(--df-border)" }}>
+                <div className="mb-2 text-[10px] font-mono tracking-[0.16em] uppercase" style={{ color: "var(--df-muted-2)" }}>Base theme</div>
+                <div className="space-y-2">
+                  {THEMES.map((t) => (
+                    <button key={t.id} onClick={() => { setThemeId(t.id); saveThemeId(t.id); }} className="w-full rounded-xl border px-3 py-3 text-left transition" style={themeId === t.id ? { borderColor: "color-mix(in srgb, var(--df-accent) 45%, transparent)", background: "color-mix(in srgb, var(--df-accent) 8%, transparent)" } : { borderColor: "var(--df-border)", background: "transparent" }}>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium">{t.name}</span>
+                        <span className="font-mono text-[10px]" style={{ color: "var(--df-muted-2)" }}>{t.short}</span>
+                      </div>
+                      <div className="mt-1 text-[11px]" style={{ color: "var(--df-muted)" }}>{t.description}</div>
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-5 space-y-2">
+                  <div className="text-[10px] font-mono tracking-[0.16em] uppercase" style={{ color: "var(--df-muted-2)" }}>Custom CSS</div>
+                  <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium transition" style={{ borderColor: "var(--df-border)", color: "var(--df-muted)" }}>
+                    <Upload className="h-3.5 w-3.5" /> Upload .css file
+                    <input type="file" accept=".css,text/css" className="hidden" onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      const text = await f.text();
+                      setCustomCss(text);
+                      pushToast("ok", "Custom CSS loaded");
+                      e.target.value = "";
+                    }} />
+                  </label>
+                  <button onClick={() => { const blob = new Blob([CUSTOM_CSS_TEMPLATE], {type:"text/css"}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="deckflow-custom-theme-template.css"; a.click(); URL.revokeObjectURL(url); }} className="flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium transition" style={{ borderColor: "var(--df-border)", color: "var(--df-muted)" }}>
+                    <Download className="h-3.5 w-3.5" /> Download CSS template
+                  </button>
+                  <button onClick={() => { setCustomCss(""); pushToast("info", "Custom CSS cleared"); }} className="flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium transition" style={{ borderColor: "var(--df-border)", color: "var(--df-muted)" }}>
+                    <X className="h-3.5 w-3.5" /> Clear custom CSS
+                  </button>
+                </div>
+              </div>
+              <div className="flex min-h-0 flex-col p-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <div className="text-[10px] font-mono tracking-[0.16em] uppercase" style={{ color: "var(--df-muted-2)" }}>Live CSS editor</div>
+                  <span className="text-[10px] font-mono" style={{ color: "var(--df-muted-2)" }}>{customCss.trim() ? "active" : "empty"}</span>
+                </div>
+                <textarea
+                  value={customCss}
+                  onChange={(e) => setCustomCss(e.target.value)}
+                  spellCheck={false}
+                  placeholder={CUSTOM_CSS_TEMPLATE}
+                  className="min-h-[320px] flex-1 resize-y rounded-xl border p-4 font-mono text-[12px] leading-6 outline-none"
+                  style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-bg) 80%, black)", color: "var(--df-text)" }}
+                />
+                <p className="mt-3 text-[11px] leading-relaxed" style={{ color: "var(--df-muted)" }}>
+                  Tip: override <span className="font-mono" style={{ color: "var(--df-text)" }}>--df-*</span> tokens to restyle the whole app. Your CSS is saved locally and included in config export.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* About modal */}
+      {aboutOpen && (
+        <div className="fixed inset-0 z-[75] flex items-center justify-center px-4" onMouseDown={() => setAboutOpen(false)}>
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+          <div className="relative w-full max-w-lg rounded-2xl border p-6" style={{ borderColor: "var(--df-border-strong)", background: "color-mix(in srgb, var(--df-bg-2) 96%, black)", color: "var(--df-text)" }} onMouseDown={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl border" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 70%, transparent)" }}>
+                  <BrandLogo size={48} accent={theme.vars["--df-accent"]} />
+                </div>
+                <div>
+                  <div className="text-xl font-semibold tracking-tight">DeckFlow</div>
+                  <div className="mt-1 text-[11px] font-mono tracking-[0.14em]" style={{ color: "var(--df-muted)" }}>v1.0.0 · by SilasNetwin</div>
+                </div>
+              </div>
+              <button onClick={() => setAboutOpen(false)} className="rounded-lg p-2" style={{ color: "var(--df-muted)" }}><X className="h-4 w-4" /></button>
+            </div>
+            <p className="mt-5 text-sm leading-7" style={{ color: "var(--df-muted)" }}>
+              DeckFlow is a fast, local-first control deck for your PC, webhooks, and smart home workflows. Built to feel like a real tool: precise, quiet, and yours to customize.
+            </p>
+            <div className="mt-5 grid gap-2">
+              <a href="https://github.com/silasnetwin/deckflow" target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-xl border px-4 py-3 text-sm transition" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 70%, transparent)" }}>
+                <span>GitHub Repository</span>
+                <span className="font-mono text-[11px]" style={{ color: "var(--df-muted)" }}>github.com/silasnetwin/deckflow</span>
+              </a>
+              <a href="https://silasnet.win" target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-xl border px-4 py-3 text-sm transition" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 70%, transparent)" }}>
+                <span>SilasNetwin Website</span>
+                <span className="font-mono text-[11px]" style={{ color: "var(--df-muted)" }}>silasnet.win</span>
+              </a>
+            </div>
+            <a href="https://github.com/silasnetwin/deckflow" target="_blank" rel="noreferrer" className="mt-4 flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition active:scale-[0.99]" style={{ background: "var(--df-accent)", color: "#111" }}>
+              ★ Star on GitHub
+            </a>
+            <p className="mt-5 text-[11px] leading-6" style={{ color: "var(--df-muted-2)" }}>
+              Open source under Apache-2.0. Created by SilasNetwin. If you fork or redistribute DeckFlow, please keep the attribution and the link to the original repository.
+            </p>
+          </div>
+        </div>
+      )}
       {/* Toasts */}
       <div className="pointer-events-none fixed bottom-5 right-5 z-50 flex w-[340px] max-w-[calc(100vw-2.5rem)] flex-col gap-2">
         {toasts.map((t) => (
           <div
             key={t.id}
             className={classNames(
-              "pointer-events-auto rounded-xl border px-4 py-3 text-[12px] font-medium shadow-2xl backdrop-blur-md animate-[slideIn_.2s_ease-out]",
-              t.kind === "ok" && "border-[#00E5A0]/25 bg-[#0D1A16]/95 text-[#BFF7E6]",
-              t.kind === "error" && "border-[#FF3D5A]/25 bg-[#1A1012]/95 text-[#FFB8C4]",
-              t.kind === "info" && "border-white/10 bg-[#161616]/95 text-[#DDD]",
+              "pointer-events-auto rounded-xl border px-4 py-3 text-[12px] font-medium shadow-2xl backdrop-blur-md",
+              t.kind === "ok" && "border-emerald-500/25 text-emerald-100",
+              t.kind === "error" && "border-red-500/25 text-red-100",
+              t.kind === "info" && "text-[var(--df-text)]",
             )}
           >
             <div className="flex items-start gap-2">
