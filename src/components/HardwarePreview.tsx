@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { Box, Download, Monitor, Wifi } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Box, Download, Monitor, Power, Wifi } from "lucide-react";
 import type { DeckButton } from "@/lib/types";
 import { getIcon } from "@/lib/icons";
+import { BrandLogo } from "@/components/BrandLogo";
 
 type WidgetResult = {
   ok: boolean;
@@ -38,7 +39,18 @@ export function HardwarePreview({
   onExportFirmware: () => void;
 }) {
   const [mode, setMode] = useState<"3d" | "flat">("3d");
+  const [booting, setBooting] = useState(false);
+  const [bootStep, setBootStep] = useState(0);
   const host = typeof window !== "undefined" ? window.location.host : "localhost:3000";
+
+  useEffect(() => {
+    if (!booting) return;
+    setBootStep(0);
+    const t1 = setTimeout(() => setBootStep(1), 450);
+    const t2 = setTimeout(() => setBootStep(2), 900);
+    const t3 = setTimeout(() => setBooting(false), 1600);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+  }, [booting]);
 
   return (
     <div className="flex flex-col items-center gap-5 py-4">
@@ -47,12 +59,17 @@ export function HardwarePreview({
           <div className="text-[11px] font-mono tracking-[0.28em]" style={{ color: "var(--df-muted)" }}>ESP32-2432S028R · 2.8" CYD PREVIEW</div>
           <div className="mt-1 text-sm" style={{ color: "var(--df-muted-2)" }}>3×2 Hardware-Simulator · Seite: {pageName}</div>
         </div>
-        <div className="flex items-center rounded-xl border p-1" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 70%, transparent)" }}>
-          <button onClick={() => setMode("3d")} className="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] font-mono tracking-wider transition" style={mode === "3d" ? { background: "color-mix(in srgb, var(--df-accent) 14%, transparent)", color: "var(--df-text)" } : { color: "var(--df-muted)" }}>
-            <Box className="h-3.5 w-3.5" /> 3D-STAND
-          </button>
-          <button onClick={() => setMode("flat")} className="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] font-mono tracking-wider transition" style={mode === "flat" ? { background: "color-mix(in srgb, var(--df-accent) 14%, transparent)", color: "var(--df-text)" } : { color: "var(--df-muted)" }}>
-            <Monitor className="h-3.5 w-3.5" /> FLAT
+        <div className="flex items-center gap-2">
+          <div className="flex items-center rounded-xl border p-1" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 70%, transparent)" }}>
+            <button onClick={() => setMode("3d")} className="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] font-mono tracking-wider transition" style={mode === "3d" ? { background: "color-mix(in srgb, var(--df-accent) 14%, transparent)", color: "var(--df-text)" } : { color: "var(--df-muted)" }}>
+              <Box className="h-3.5 w-3.5" /> 3D-STAND
+            </button>
+            <button onClick={() => setMode("flat")} className="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] font-mono tracking-wider transition" style={mode === "flat" ? { background: "color-mix(in srgb, var(--df-accent) 14%, transparent)", color: "var(--df-text)" } : { color: "var(--df-muted)" }}>
+              <Monitor className="h-3.5 w-3.5" /> FLAT
+            </button>
+          </div>
+          <button onClick={() => setBooting(true)} className="flex items-center gap-2 rounded-xl border px-3 py-2 text-[10px] font-mono tracking-wider transition active:scale-[0.97]" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 70%, transparent)", color: "var(--df-muted)" }}>
+            <Power className="h-3.5 w-3.5" /> Boot-Test
           </button>
         </div>
       </div>
@@ -119,6 +136,21 @@ export function HardwarePreview({
                   <span>DECKFLOW // 3x2</span>
                   <span className="text-emerald-400/80">{pageName.toUpperCase()}</span>
                 </div>
+                {booting ? (
+                  <div className="flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-emerald-500/10 bg-[#020503] px-6 py-8 text-center sm:min-h-[260px]">
+                    <BrandLogo size={84} accent="#F97316" />
+                    <div className="mt-5 font-mono text-lg font-semibold tracking-[0.18em] text-zinc-100">DECKFLOW</div>
+                    <div className="mt-1 font-mono text-[10px] tracking-[0.28em] text-zinc-500">BY SILASNETWIN</div>
+                    <div className="mt-6 font-mono text-[11px] tracking-wider text-emerald-400">
+                      {bootStep === 0 && "BOOTING DISPLAY..."}
+                      {bootStep === 1 && "CONNECTING WIFI..."}
+                      {bootStep === 2 && "SYNCING /api/esp32/layout"}
+                    </div>
+                    <div className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-white/10">
+                      <div className="h-full rounded-full bg-emerald-400 transition-all duration-500" style={{ width: bootStep === 0 ? "20%" : bootStep === 1 ? "62%" : "100%" }} />
+                    </div>
+                  </div>
+                ) : (
                 <div className="grid grid-cols-3 gap-2 sm:gap-3">
                   {Array.from({ length: 6 }).map((_, i) => {
                     const btn = buttons[i] ?? null;
@@ -170,6 +202,7 @@ export function HardwarePreview({
                     );
                   })}
                 </div>
+                )}
               </div>
             </div>
           </div>

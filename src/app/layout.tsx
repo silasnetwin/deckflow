@@ -16,6 +16,11 @@ export const metadata: Metadata = {
   title: "DeckFlow by SilasNetwin",
   description: "A touch-optimized control deck for your PC, webhooks, and ESP32.",
   applicationName: "DeckFlow",
+  icons: {
+    icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
+    shortcut: ["/logo.svg"],
+    apple: ["/logo.svg"],
+  },
 };
 
 export default function RootLayout({

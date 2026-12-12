@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="DeckFlow logo">
+  <defs>
+    <linearGradient id="case" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2A2A2D"/>
+      <stop offset="100%" stop-color="#121214"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF9A4A"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- outer hardware case -->
+  <rect x="10" y="18" width="108" height="92" rx="14" fill="url(#case)" stroke="#3F3F46" stroke-width="2"/>
+  <rect x="14" y="22" width="100" height="84" rx="11" fill="#17181B" stroke="#27272A" stroke-width="1"/>
+
+  <!-- top status rail -->
+  <circle cx="26" cy="32" r="2.2" fill="#3F3F46"/>
+  <circle cx="34" cy="32" r="2.2" fill="#3F3F46"/>
+  <rect x="84" y="29.5" width="4" height="5" rx="1" fill="#52525B"/>
+  <rect x="91" y="27.5" width="4" height="7" rx="1" fill="#71717A"/>
+  <rect x="98" y="25.5" width="4" height="9" rx="1" fill="#F97316" filter="url(#glow)"/>
+
+  <!-- 3x2 key grid -->
+  <!-- row 1 -->
+  <rect x="24" y="44" width="22" height="20" rx="5" fill="#232427" stroke="#3A3A3E" stroke-width="1"/>
+  <rect x="53" y="44" width="22" height="20" rx="5" fill="#232427" stroke="#3A3A3E" stroke-width="1"/>
+  <rect x="82" y="44" width="22" height="20" rx="5" fill="url(#accent)" stroke="#FDBA74" stroke-width="1" filter="url(#glow)"/>
+  <path d="M89 54h8M93 50v8" stroke="#1A120B" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- row 2 -->
+  <rect x="24" y="71" width="22" height="20" rx="5" fill="#232427" stroke="#3A3A3E" stroke-width="1"/>
+  <rect x="53" y="71" width="22" height="20" rx="5" fill="#232427" stroke="#3A3A3E" stroke-width="1"/>
+  <rect x="82" y="71" width="22" height="20" rx="5" fill="#232427" stroke="#3A3A3E" stroke-width="1"/>
+
+  <!-- subtle inner key details -->
+  <circle cx="35" cy="54" r="2" fill="#3F3F46"/>
+  <circle cx="64" cy="54" r="2" fill="#3F3F46"/>
+  <circle cx="35" cy="81" r="2" fill="#3F3F46"/>
+  <circle cx="64" cy="81" r="2" fill="#3F3F46"/>
+  <circle cx="93" cy="81" r="2" fill="#3F3F46"/>
+
+  <!-- bottom connector / hardware detail -->
+  <rect x="52" y="98" width="24" height="4" rx="2" fill="#0F0F10" stroke="#3F3F46" stroke-width="0.8"/>
+  <rect x="58" y="99" width="12" height="2" rx="1" fill="#52525B"/>
+</svg>

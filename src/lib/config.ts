@@ -275,7 +275,7 @@ function makeDefaultConfig(): DeckConfig {
       appName: "DECKFLOW",
       subtitle: "BY SILASNETWIN",
       logoMode: "builtin",
-      builtinLogo: "chip",
+      builtinLogo: "signature",
       cardStyle: "glass",
     },
     pages: [main, media, server],

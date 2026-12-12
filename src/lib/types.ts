@@ -72,7 +72,7 @@ export interface DeckBranding {
   subtitle: string;
   logoMode?: "builtin" | "upload" | "none";
   logoDataUrl?: string;
-  builtinLogo?: "chip" | "bolt" | "terminal";
+  builtinLogo?: "signature" | "chip" | "bolt" | "terminal";
   cardStyle?: CardStyle;
 }
 

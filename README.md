@@ -1,6 +1,8 @@
 <div align="center">
 
-# ⚡ DeckFlow
+<img src="./public/logo.svg" alt="DeckFlow Logo" width="140" />
+
+# DeckFlow
 ### by SilasNetwin
 
 **Ein ultra-poliertes, lokal laufendes Control Deck für PC, Smart Home & ESP32.**  
@@ -64,6 +66,22 @@ npm run dev -- -H 0.0.0.0
 ```
 
 > Tipp: Wenn das Handy nicht verbinden kann, ggf. Windows-Firewall für Port `3000` freigeben.
+
+### Windows Silent-Start (Hintergrund / Autostart)
+
+Im Ordner `scripts/` liegen fertige Start-Skripte:
+
+- `scripts/start-deckflow.bat` – startet DeckFlow sichtbar (gut zum Debuggen)
+- `scripts/start-deckflow-hidden.vbs` – startet DeckFlow **unsichtbar im Hintergrund**
+
+**Doppelklick:** einfach `start-deckflow-hidden.vbs` ausführen.
+
+**Windows Autostart (optional):**
+1. `Win + R` drücken
+2. `shell:startup` eingeben
+3. Verknüpfung zu `scripts/start-deckflow-hidden.vbs` in den Autostart-Ordner legen
+
+So läuft DeckFlow nach dem Login im Hintergrund und dein ESP32 kann jederzeit auf die lokale API zugreifen.
 
 ## Bedienung (kurz)
 

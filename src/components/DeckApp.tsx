@@ -32,6 +32,7 @@ import { isSoundEnabled, playDeckSound, toggleSoundEnabled } from "@/lib/sound";
 import { THEMES, getThemeById, loadThemeId, saveThemeId, type ThemeId } from "@/lib/themes";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HardwarePreview } from "@/components/HardwarePreview";
+import { BrandLogo } from "@/components/BrandLogo";
 
 type Mode = "deck" | "edit";
 
@@ -372,7 +373,7 @@ export default function DeckApp() {
   const layoutDef = useMemo(() => LAYOUT_SLOTS[config?.layout ?? "3x2"], [config?.layout]);
   const theme = useMemo(() => getThemeById(themeId), [themeId]);
   const themeVars = useMemo(() => theme.vars as React.CSSProperties, [theme]);
-  const branding = config?.branding ?? { appName: "DECKFLOW", subtitle: "BY SILASNETWIN", logoMode: "builtin" as const, builtinLogo: "chip" as const, cardStyle: "glass" as const };
+  const branding = config?.branding ?? { appName: "DECKFLOW", subtitle: "BY SILASNETWIN", logoMode: "builtin" as const, builtinLogo: "signature" as const, cardStyle: "glass" as const };
 
   useEffect(() => {
     document.body.style.background = theme.vars["--df-bg"];
@@ -803,15 +804,19 @@ export default function DeckApp() {
         <header className="mb-5 flex flex-col gap-4 rounded-2xl border px-4 py-4 backdrop-blur-md sm:px-5" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-bg-2) 82%, transparent)", boxShadow: "var(--df-shadow)" }}>
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border" style={{ borderColor: "color-mix(in srgb, var(--df-accent) 35%, transparent)", background: "color-mix(in srgb, var(--df-accent) 12%, transparent)", boxShadow: "0 0 24px var(--df-glow)" }}>
+              <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border" style={{ borderColor: "color-mix(in srgb, var(--df-accent) 35%, transparent)", background: "color-mix(in srgb, var(--df-accent) 10%, transparent)", boxShadow: "0 0 24px var(--df-glow)" }}>
                 {branding.logoMode === "upload" && branding.logoDataUrl ? (
                   <img src={branding.logoDataUrl} alt="Logo" className="h-full w-full object-cover" />
+                ) : branding.logoMode === "none" ? (
+                  <span className="font-mono text-xs font-bold" style={{ color: "var(--df-accent)" }}>DF</span>
                 ) : branding.logoMode === "builtin" && branding.builtinLogo === "bolt" ? (
                   <span className="text-lg font-bold" style={{ color: "var(--df-accent)" }}>⚡</span>
                 ) : branding.logoMode === "builtin" && branding.builtinLogo === "terminal" ? (
                   <span className="font-mono text-sm font-bold" style={{ color: "var(--df-accent)" }}>&gt;_</span>
-                ) : (
+                ) : branding.logoMode === "builtin" && branding.builtinLogo === "chip" ? (
                   <Grip className="h-5 w-5" style={{ color: "var(--df-accent)" }} />
+                ) : (
+                  <BrandLogo size={40} accent={theme.vars["--df-accent"]} />
                 )}
               </div>
               <div>
@@ -1429,9 +1434,32 @@ export default function DeckApp() {
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <div className="text-sm font-semibold tracking-wide">Branding / Design</div>
-                <div className="mt-1 text-[11px] font-mono" style={{ color: "var(--df-muted)" }}>DeckFlow personalisieren</div>
+                <div className="mt-1 text-[11px] font-mono" style={{ color: "var(--df-muted)" }}>DeckFlow personalisieren (Live-Vorschau)</div>
               </div>
               <button onClick={() => setBrandingOpen(false)} className="rounded-lg p-2" style={{ color: "var(--df-muted)" }}><X className="h-4 w-4" /></button>
+            </div>
+
+            {/* Live preview */}
+            <div className="mb-5 flex items-center gap-4 rounded-xl border p-4" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 70%, transparent)" }}>
+              <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border" style={{ borderColor: "color-mix(in srgb, var(--df-accent) 35%, transparent)", background: "color-mix(in srgb, var(--df-accent) 10%, transparent)" }}>
+                {branding.logoMode === "upload" && branding.logoDataUrl ? (
+                  <img src={branding.logoDataUrl} alt="Logo" className="h-full w-full object-cover" />
+                ) : branding.logoMode === "none" ? (
+                  <span className="font-mono text-sm font-bold" style={{ color: "var(--df-accent)" }}>DF</span>
+                ) : branding.logoMode === "builtin" && branding.builtinLogo === "bolt" ? (
+                  <span className="text-xl">⚡</span>
+                ) : branding.logoMode === "builtin" && branding.builtinLogo === "terminal" ? (
+                  <span className="font-mono text-sm font-bold" style={{ color: "var(--df-accent)" }}>&gt;_</span>
+                ) : branding.logoMode === "builtin" && branding.builtinLogo === "chip" ? (
+                  <Grip className="h-6 w-6" style={{ color: "var(--df-accent)" }} />
+                ) : (
+                  <BrandLogo size={52} accent={theme.vars["--df-accent"]} />
+                )}
+              </div>
+              <div>
+                <div className="text-lg font-semibold tracking-[0.08em]">{branding.appName || "DECKFLOW"}</div>
+                <div className="text-[10px] font-medium tracking-[0.2em]" style={{ color: "var(--df-muted)" }}>{branding.subtitle || "BY SILASNETWIN"}</div>
+              </div>
             </div>
 
             <div className="space-y-4">
@@ -1448,19 +1476,20 @@ export default function DeckApp() {
                 <label className="mb-1.5 block text-[10px] font-mono tracking-[0.16em] uppercase" style={{ color: "var(--df-muted)" }}>Logo</label>
                 <div className="flex flex-wrap gap-2">
                   {(["builtin", "upload", "none"] as const).map((m) => (
-                    <button key={m} onClick={() => updateConfig((prev) => ({ ...prev, branding: { ...branding, logoMode: m } }))} className="rounded-lg border px-3 py-2 text-xs" style={branding.logoMode === m ? { borderColor: "var(--df-accent)", color: "var(--df-text)", background: "color-mix(in srgb, var(--df-accent) 10%, transparent)" } : { borderColor: "var(--df-border)", color: "var(--df-muted)" }}>
-                      {m === "builtin" ? "Built-in" : m === "upload" ? "Upload" : "Keins"}
+                    <button key={m} onClick={() => updateConfig((prev) => ({ ...prev, branding: { ...branding, logoMode: m, ...(m === "builtin" && !prev.branding?.builtinLogo ? { builtinLogo: "signature" } : {}) } }))} className="rounded-lg border px-3 py-2 text-xs" style={branding.logoMode === m ? { borderColor: "var(--df-accent)", color: "var(--df-text)", background: "color-mix(in srgb, var(--df-accent) 10%, transparent)" } : { borderColor: "var(--df-border)", color: "var(--df-muted)" }}>
+                      {m === "builtin" ? "DeckFlow Signature / Built-in" : m === "upload" ? "Upload" : "Keins"}
                     </button>
                   ))}
                 </div>
                 {branding.logoMode === "builtin" && (
-                  <div className="mt-2 flex gap-2">
+                  <div className="mt-2 flex flex-wrap gap-2">
                     {([
+                      { key: "signature", label: "Default / DeckFlow Signature" },
                       { key: "chip", label: "Chip" },
                       { key: "bolt", label: "Bolt" },
                       { key: "terminal", label: "Terminal" },
                     ] as const).map((l) => (
-                      <button key={l.key} onClick={() => updateConfig((prev) => ({ ...prev, branding: { ...branding, builtinLogo: l.key } }))} className="rounded-lg border px-3 py-2 text-xs" style={branding.builtinLogo === l.key ? { borderColor: "var(--df-accent)", color: "var(--df-text)" } : { borderColor: "var(--df-border)", color: "var(--df-muted)" }}>{l.label}</button>
+                      <button key={l.key} onClick={() => updateConfig((prev) => ({ ...prev, branding: { ...branding, logoMode: "builtin", builtinLogo: l.key } }))} className="rounded-lg border px-3 py-2 text-xs" style={(branding.builtinLogo ?? "signature") === l.key ? { borderColor: "var(--df-accent)", color: "var(--df-text)" } : { borderColor: "var(--df-border)", color: "var(--df-muted)" }}>{l.label}</button>
                     ))}
                   </div>
                 )}
@@ -1495,6 +1524,17 @@ export default function DeckApp() {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              <div className="flex items-center justify-between border-t pt-4" style={{ borderColor: "var(--df-border)" }}>
+                <button
+                  onClick={() => updateConfig((prev) => ({ ...prev, branding: { appName: "DECKFLOW", subtitle: "BY SILASNETWIN", logoMode: "builtin", builtinLogo: "signature", cardStyle: "glass" } }))}
+                  className="text-[11px] underline underline-offset-4"
+                  style={{ color: "var(--df-muted)" }}
+                >
+                  Auf Standard zurücksetzen
+                </button>
+                <span className="text-[10px] font-mono" style={{ color: "var(--df-muted-2)" }}>Logo wird in Config gespeichert</span>
               </div>
             </div>
           </div>
