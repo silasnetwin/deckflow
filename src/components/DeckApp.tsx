@@ -11,6 +11,7 @@ import {
   Grip,
   HardDrive,
   Info,
+  Keyboard,
   LayoutGrid,
   Maximize,
   Minimize,
@@ -30,6 +31,7 @@ import { getIcon } from "@/lib/icons";
 import { ButtonEditor } from "@/components/ButtonEditor";
 import { isSoundEnabled, playDeckSound, toggleSoundEnabled } from "@/lib/sound";
 import { THEMES, getThemeById, loadThemeId, saveThemeId, loadCustomCss, saveCustomCss, CUSTOM_CSS_TEMPLATE, type ThemeId } from "@/lib/themes";
+import { THEME_GALLERY } from "@/lib/themeGallery";
 import { CommandPalette } from "@/components/CommandPalette";
 import { BrandLogo } from "@/components/BrandLogo";
 
@@ -105,6 +107,7 @@ export default function DeckApp() {
   const [config, setConfig] = useState<DeckConfig | null>(null);
   const [mode, setMode] = useState<Mode>("deck");
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
+  const [selectedSlotIsNew, setSelectedSlotIsNew] = useState(false);
   const [saving, setSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -124,10 +127,13 @@ export default function DeckApp() {
   const [brandingOpen, setBrandingOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [themeModalOpen, setThemeModalOpen] = useState(false);
+  const [themeModalTab, setThemeModalTab] = useState<"editor" | "gallery">("gallery");
+  const [showKeyHints, setShowKeyHints] = useState(true);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastId = useRef(0);
   const didDragRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const handleSlotClickRef = useRef<(slotIndex: number) => void>(() => {});
 
   const pushToast = useCallback((kind: Toast["kind"], text: string) => {
     const id = ++toastId.current;
@@ -172,6 +178,8 @@ export default function DeckApp() {
     setSoundOn(isSoundEnabled());
     setThemeId(loadThemeId());
     setCustomCss(loadCustomCss());
+    const kh = localStorage.getItem("deckflow:show-key-hints");
+    if (kh === "0") setShowKeyHints(false);
     const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", onFs);
     onFs();
@@ -185,11 +193,32 @@ export default function DeckApp() {
         e.preventDefault();
         setPaletteOpen((v) => !v);
       }
-      if (e.key === "Escape") setPaletteOpen(false);
+      if (e.key === "Escape") {
+        setPaletteOpen(false);
+        setThemeModalOpen(false);
+        setBrandingOpen(false);
+        setAboutOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  // Keyboard 1-9 triggers in Deck mode
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (mode !== "deck") return;
+      if (paletteOpen || themeModalOpen || brandingOpen || aboutOpen) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) return;
+      if (!/^[1-9]$/.test(e.key)) return;
+      const idx = Number(e.key) - 1;
+      handleSlotClickRef.current(idx);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mode, paletteOpen, themeModalOpen, brandingOpen, aboutOpen]);
 
   const activePage = useMemo(() => {
     if (!config) return null;
@@ -205,6 +234,10 @@ export default function DeckApp() {
     document.body.style.background = theme.vars["--df-bg"];
     document.documentElement.style.background = theme.vars["--df-bg"];
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem("deckflow:show-key-hints", showKeyHints ? "1" : "0");
+  }, [showKeyHints]);
 
   useEffect(() => {
     saveCustomCss(customCss);
@@ -362,12 +395,12 @@ export default function DeckApp() {
 
   const setLayout = (layout: GridLayout) => {
     updateConfig((prev) => ({ ...prev, layout }));
-    setSelectedSlot(null);
+    setSelectedSlot(null); setSelectedSlotIsNew(false);
   };
 
   const setActivePage = (pageId: string) => {
     updateConfig((prev) => ({ ...prev, activePageId: pageId }));
-    setSelectedSlot(null);
+    setSelectedSlot(null); setSelectedSlotIsNew(false);
   };
 
   const switchPageByOffset = useCallback((offset: number) => {
@@ -381,7 +414,7 @@ export default function DeckApp() {
       saveTimer.current = setTimeout(() => persist(next), 350);
       return next;
     });
-    setSelectedSlot(null);
+    setSelectedSlot(null); setSelectedSlotIsNew(false);
   }, [persist]);
 
   // Arrow key page switching (only when not typing)
@@ -480,6 +513,7 @@ export default function DeckApp() {
     const btn = visibleSlots[slotIndex];
     if (mode === "edit") {
       setSelectedSlot(slotIndex);
+      setSelectedSlotIsNew(false);
       return;
     }
     // deck mode
@@ -533,11 +567,12 @@ export default function DeckApp() {
     const btn = makeButton({ label: "New Action", icon: "Zap", color: ACCENT_PRESETS[slotIndex % ACCENT_PRESETS.length] });
     updateSlot(slotIndex, btn);
     setSelectedSlot(slotIndex);
+    setSelectedSlotIsNew(true);
   };
 
   const deleteSlot = (slotIndex: number) => {
     updateSlot(slotIndex, null);
-    setSelectedSlot(null);
+    setSelectedSlot(null); setSelectedSlotIsNew(false);
   };
 
   const exportConfig = () => {
@@ -591,7 +626,7 @@ export default function DeckApp() {
       const activePageId = prev.activePageId === pageId ? pages[0].id : prev.activePageId;
       return { ...prev, pages, activePageId };
     });
-    setSelectedSlot(null);
+    setSelectedSlot(null); setSelectedSlotIsNew(false);
   };
 
   const manualSave = async () => {
@@ -599,6 +634,8 @@ export default function DeckApp() {
     if (saveTimer.current) { clearTimeout(saveTimer.current); saveTimer.current = null; }
     await persist(config, true);
   };
+
+  handleSlotClickRef.current = handleSlotClick;
 
   if (!config || !activePage) {
     return (
@@ -701,7 +738,7 @@ export default function DeckApp() {
 
               <div className="flex items-center rounded-xl border p-1" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 70%, transparent)" }}>
                 <button
-                  onClick={() => { setMode("deck"); setSelectedSlot(null); }}
+                  onClick={() => { setMode("deck"); setSelectedSlot(null); setSelectedSlotIsNew(false); }}
                   className="flex items-center gap-2 rounded-lg px-3.5 py-2 text-[11px] font-semibold tracking-wider transition-all duration-150 active:scale-[0.97]"
                   style={mode === "deck" ? { background: "var(--df-accent)", color: "#111" } : { color: "var(--df-muted)" }}
                 >
@@ -744,6 +781,15 @@ export default function DeckApp() {
                 title={isFullscreen ? "Fullscreen verlassen" : "Fullscreen / Kiosk-Modus"}
               >
                 {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+              </button>
+
+              <button
+                onClick={() => setShowKeyHints((v) => !v)}
+                className="flex items-center justify-center rounded-xl border px-3 py-2.5 transition-all active:scale-[0.97]"
+                style={showKeyHints ? { borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 70%, transparent)", color: "var(--df-muted)" } : { borderColor: "color-mix(in srgb, var(--df-accent) 35%, transparent)", background: "color-mix(in srgb, var(--df-accent) 10%, transparent)", color: "var(--df-accent)" }}
+                title={showKeyHints ? "Hide keyboard key hints (1-9)" : "Show keyboard key hints (1-9)"}
+              >
+                <Keyboard className="h-4 w-4" />
               </button>
 
               <button
@@ -1023,6 +1069,14 @@ export default function DeckApp() {
                         }}
                       />
                     )}
+                    {showKeyHints && index < 9 && (
+                      <div
+                        className="pointer-events-none absolute bottom-2 right-2 rounded border px-1.5 py-0.5 text-[9px] font-mono leading-none"
+                        style={{ borderColor: "var(--df-border)", color: "var(--df-muted-2)", background: "color-mix(in srgb, var(--df-bg) 65%, transparent)" }}
+                      >
+                        {index + 1}
+                      </div>
+                    )}
 
                     <div className="relative flex items-start justify-between gap-3">
                       <div
@@ -1233,18 +1287,50 @@ export default function DeckApp() {
                 ) : selectedButton ? (
                   <ButtonEditor
                     button={selectedButton}
-                    onChange={(next) => updateSlot(selectedSlot, next)}
+                    onChange={(next) => { updateSlot(selectedSlot, next); setSelectedSlotIsNew(false); }}
                     onDelete={() => deleteSlot(selectedSlot)}
+                    showQuickPresets={selectedSlotIsNew}
                   />
                 ) : (
-                  <div className="py-8">
-                    <p className="mb-4 text-sm text-[#999]">This slot is empty.</p>
+                  <div className="py-4 space-y-4">
+                    <div>
+                      <p className="text-sm font-medium" style={{ color: "var(--df-text)" }}>Empty slot</p>
+                      <p className="mt-1 text-[11px] leading-relaxed" style={{ color: "var(--df-muted)" }}>Pick a quick preset or create a custom button.</p>
+                    </div>
+                    <div className="rounded-xl border p-3" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 60%, transparent)" }}>
+                      <div className="mb-2 text-[10px] font-mono tracking-[0.16em] uppercase" style={{ color: "var(--df-muted-2)" }}>Quick Presets</div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          { label: "Play / Pause", hint: "Media", btn: { label: "Play / Pause", icon: "Play", color: "#3B82F6", action: { type: "media" as const, mediaKey: "play_pause" as const } } },
+                          { label: "Mute Mic", hint: "System", btn: { label: "Mute Mic", icon: "MicOff", color: "#FF3D5A", action: { type: "media" as const, mediaKey: "mic_mute" as const } } },
+                          { label: "System Monitor", hint: "Widget", btn: { label: "System", sublabel: "CPU / RAM", icon: "Cpu", color: "#00D4FF", action: { type: "stats" as const } } },
+                          { label: "Website Ping", hint: "Widget", btn: { label: "Ping", sublabel: "silasnet.win", icon: "Wifi", color: "#A3FF12", action: { type: "widget" as const, widgetType: "ping" as const, pingUrl: "https://silasnet.win" } } },
+                          { label: "Open Terminal", hint: "Command", btn: { label: "Terminal", icon: "Terminal", color: "#8B5CF6", action: { type: "command" as const, command: "start cmd" } } },
+                          { label: "Work Mode", hint: "Macro", btn: { label: "Work Mode", sublabel: "Multi-step", icon: "Workflow", color: "#F5C542", action: { type: "macro" as const, steps: [
+                            { id: "m1", label: "Open VS Code", delayMs: 0, action: { type: "command" as const, command: "code" } },
+                            { id: "m2", label: "Open GitHub", delayMs: 500, action: { type: "command" as const, command: "start https://github.com" } },
+                            { id: "m3", label: "Play", delayMs: 400, action: { type: "media" as const, mediaKey: "play_pause" as const } },
+                          ] } } },
+                        ].map((p) => (
+                          <button
+                            key={p.label}
+                            onClick={() => { const b = makeButton(p.btn as any); updateSlot(selectedSlot!, b); setSelectedSlotIsNew(false); }}
+                            className="rounded-lg border px-3 py-2 text-left transition active:scale-[0.98]"
+                            style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-bg-2) 70%, transparent)" }}
+                          >
+                            <div className="text-[11px] font-medium" style={{ color: "var(--df-text)" }}>{p.label}</div>
+                            <div className="mt-0.5 text-[9px] font-mono uppercase tracking-wider" style={{ color: "var(--df-muted-2)" }}>{p.hint}</div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                     <button
-                      onClick={() => openNewButton(selectedSlot)}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00D4FF] px-4 py-3 text-sm font-semibold text-black transition hover:bg-[#2DE0FF] active:scale-[0.98]"
+                      onClick={() => openNewButton(selectedSlot!)}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition active:scale-[0.98]"
+                      style={{ borderColor: "color-mix(in srgb, var(--df-accent) 35%, transparent)", background: "color-mix(in srgb, var(--df-accent) 10%, transparent)", color: "var(--df-text)" }}
                     >
                       <Plus className="h-4 w-4" />
-                      Create Button
+                      Create custom button
                     </button>
                   </div>
                 )}
@@ -1405,7 +1491,7 @@ export default function DeckApp() {
 
       {/* Footer */}
       <footer className="mt-6 flex items-center justify-between gap-4 border-t px-1 pt-4 text-[10px] font-mono tracking-[0.12em]" style={{ borderColor: "var(--df-border)", color: "var(--df-muted-2)" }}>
-        <span>DECKFLOW v1.0</span>
+        <span>DECKFLOW v1.1.0</span>
         <a href="https://github.com/silasnetwin/deckflow" target="_blank" rel="noreferrer" className="transition-colors hover:opacity-100" style={{ color: "var(--df-muted)" }}>
           Built by <span style={{ color: "var(--df-text)" }}>SilasNetwin</span> · GitHub
         </a>
@@ -1415,16 +1501,17 @@ export default function DeckApp() {
       {themeModalOpen && (
         <div className="fixed inset-0 z-[75] flex items-center justify-center px-4" onMouseDown={() => setThemeModalOpen(false)}>
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-          <div className="relative flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border" style={{ borderColor: "var(--df-border-strong)", background: "color-mix(in srgb, var(--df-bg-2) 96%, black)", color: "var(--df-text)" }} onMouseDown={(e) => e.stopPropagation()}>
+          <div className="relative flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border" style={{ borderColor: "var(--df-border-strong)", background: "color-mix(in srgb, var(--df-bg-2) 96%, black)", color: "var(--df-text)" }} onMouseDown={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: "var(--df-border)" }}>
               <div>
-                <div className="text-sm font-semibold tracking-wide">Theme & Custom CSS</div>
-                <div className="mt-1 text-[11px]" style={{ color: "var(--df-muted)" }}>Pick a base theme, then override tokens with your own CSS. Changes apply live.</div>
+                <div className="text-sm font-semibold tracking-wide">Themes & Custom CSS</div>
+                <div className="mt-1 text-[11px]" style={{ color: "var(--df-muted)" }}>Use a built-in base, pick a community preset, or write your own CSS tokens.</div>
               </div>
               <button onClick={() => setThemeModalOpen(false)} className="rounded-lg p-2" style={{ color: "var(--df-muted)" }}><X className="h-4 w-4" /></button>
             </div>
-            <div className="grid min-h-0 flex-1 gap-0 md:grid-cols-[260px_minmax(0,1fr)]">
-              <div className="border-b p-4 md:border-b-0 md:border-r" style={{ borderColor: "var(--df-border)" }}>
+
+            <div className="grid min-h-0 flex-1 gap-0 lg:grid-cols-[260px_minmax(0,1fr)]">
+              <div className="border-b p-4 lg:border-b-0 lg:border-r" style={{ borderColor: "var(--df-border)" }}>
                 <div className="mb-2 text-[10px] font-mono tracking-[0.16em] uppercase" style={{ color: "var(--df-muted-2)" }}>Base theme</div>
                 <div className="space-y-2">
                   {THEMES.map((t) => (
@@ -1446,6 +1533,7 @@ export default function DeckApp() {
                       if (!f) return;
                       const text = await f.text();
                       setCustomCss(text);
+                      setThemeModalTab("editor");
                       pushToast("ok", "Custom CSS loaded");
                       e.target.value = "";
                     }} />
@@ -1458,22 +1546,72 @@ export default function DeckApp() {
                   </button>
                 </div>
               </div>
+
               <div className="flex min-h-0 flex-col p-4">
-                <div className="mb-2 flex items-center justify-between">
-                  <div className="text-[10px] font-mono tracking-[0.16em] uppercase" style={{ color: "var(--df-muted-2)" }}>Live CSS editor</div>
-                  <span className="text-[10px] font-mono" style={{ color: "var(--df-muted-2)" }}>{customCss.trim() ? "active" : "empty"}</span>
+                <div className="mb-3 flex items-center gap-2">
+                  <button onClick={() => setThemeModalTab("gallery")} className="rounded-lg border px-3 py-2 text-[11px] font-semibold tracking-wide transition" style={themeModalTab === "gallery" ? { borderColor: "color-mix(in srgb, var(--df-accent) 45%, transparent)", background: "color-mix(in srgb, var(--df-accent) 10%, transparent)", color: "var(--df-text)" } : { borderColor: "var(--df-border)", color: "var(--df-muted)" }}>Theme Gallery</button>
+                  <button onClick={() => setThemeModalTab("editor")} className="rounded-lg border px-3 py-2 text-[11px] font-semibold tracking-wide transition" style={themeModalTab === "editor" ? { borderColor: "color-mix(in srgb, var(--df-accent) 45%, transparent)", background: "color-mix(in srgb, var(--df-accent) 10%, transparent)", color: "var(--df-text)" } : { borderColor: "var(--df-border)", color: "var(--df-muted)" }}>Live CSS Editor</button>
+                  <span className="ml-auto text-[10px] font-mono" style={{ color: "var(--df-muted-2)" }}>{customCss.trim() ? "custom css active" : "no custom css"}</span>
                 </div>
-                <textarea
-                  value={customCss}
-                  onChange={(e) => setCustomCss(e.target.value)}
-                  spellCheck={false}
-                  placeholder={CUSTOM_CSS_TEMPLATE}
-                  className="min-h-[320px] flex-1 resize-y rounded-xl border p-4 font-mono text-[12px] leading-6 outline-none"
-                  style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-bg) 80%, black)", color: "var(--df-text)" }}
-                />
-                <p className="mt-3 text-[11px] leading-relaxed" style={{ color: "var(--df-muted)" }}>
-                  Tip: override <span className="font-mono" style={{ color: "var(--df-text)" }}>--df-*</span> tokens to restyle the whole app. Your CSS is saved locally and included in config export.
-                </p>
+
+                {themeModalTab === "gallery" ? (
+                  <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {THEME_GALLERY.map((preset) => (
+                        <div key={preset.id} className="rounded-xl border p-4" style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-surface) 65%, transparent)" }}>
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <div className="text-sm font-semibold">{preset.name}</div>
+                              <div className="mt-1 text-[11px] leading-5" style={{ color: "var(--df-muted)" }}>{preset.description}</div>
+                            </div>
+                            <div className="flex shrink-0 gap-1.5">
+                              {preset.swatches.map((c, i) => (
+                                <span key={i} className="h-4 w-4 rounded-full border" style={{ background: c, borderColor: "var(--df-border)" }} />
+                              ))}
+                            </div>
+                          </div>
+                          <div className="mt-4 flex items-center gap-2">
+                            <button
+                              onClick={() => { setCustomCss(preset.css); pushToast("ok", `${preset.name} loaded`); }}
+                              className="rounded-lg px-3 py-2 text-[11px] font-semibold transition active:scale-[0.98]"
+                              style={{ background: "var(--df-accent)", color: "#111" }}
+                            >
+                              Apply preset
+                            </button>
+                            <button
+                              onClick={() => { setCustomCss(preset.css); setThemeModalTab("editor"); }}
+                              className="rounded-lg border px-3 py-2 text-[11px] font-semibold transition active:scale-[0.98]"
+                              style={{ borderColor: "var(--df-border)", color: "var(--df-muted)" }}
+                            >
+                              Load & edit
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-4 text-[11px] leading-6" style={{ color: "var(--df-muted)" }}>
+                      Presets are handcrafted starting points. Apply one, then tweak any <span className="font-mono" style={{ color: "var(--df-text)" }}>--df-*</span> token in the Live CSS Editor to make it yours.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex min-h-0 flex-1 flex-col">
+                    <div className="mb-2 flex items-center justify-between">
+                      <div className="text-[10px] font-mono tracking-[0.16em] uppercase" style={{ color: "var(--df-muted-2)" }}>Live CSS editor</div>
+                      <span className="text-[10px] font-mono" style={{ color: "var(--df-muted-2)" }}>{customCss.trim() ? `${customCss.split('\n').length} lines` : "empty"}</span>
+                    </div>
+                    <textarea
+                      value={customCss}
+                      onChange={(e) => setCustomCss(e.target.value)}
+                      spellCheck={false}
+                      placeholder={CUSTOM_CSS_TEMPLATE}
+                      className="min-h-[340px] flex-1 resize-y rounded-xl border p-4 font-mono text-[12px] leading-6 outline-none"
+                      style={{ borderColor: "var(--df-border)", background: "color-mix(in srgb, var(--df-bg) 80%, black)", color: "var(--df-text)" }}
+                    />
+                    <p className="mt-3 text-[11px] leading-relaxed" style={{ color: "var(--df-muted)" }}>
+                      Tip: override <span className="font-mono" style={{ color: "var(--df-text)" }}>--df-*</span> tokens to restyle the whole app. Your CSS is saved locally and included in config export.
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -1492,7 +1630,7 @@ export default function DeckApp() {
                 </div>
                 <div>
                   <div className="text-xl font-semibold tracking-tight">DeckFlow</div>
-                  <div className="mt-1 text-[11px] font-mono tracking-[0.14em]" style={{ color: "var(--df-muted)" }}>v1.0.0 · by SilasNetwin</div>
+                  <div className="mt-1 text-[11px] font-mono tracking-[0.14em]" style={{ color: "var(--df-muted)" }}>v1.1.0 · by SilasNetwin</div>
                 </div>
               </div>
               <button onClick={() => setAboutOpen(false)} className="rounded-lg p-2" style={{ color: "var(--df-muted)" }}><X className="h-4 w-4" /></button>

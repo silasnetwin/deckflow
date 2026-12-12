@@ -17,10 +17,12 @@ export function ButtonEditor({
   button,
   onChange,
   onDelete,
+  showQuickPresets = false,
 }: {
   button: DeckButton;
   onChange: (next: DeckButton) => void;
   onDelete: () => void;
+  showQuickPresets?: boolean;
 }) {
   const [iconQuery, setIconQuery] = useState("");
 
@@ -36,8 +38,44 @@ export function ButtonEditor({
 
   const PreviewIcon = getIcon(button.icon);
 
+  const quickPresets: Array<{ label: string; hint: string; patch: Partial<DeckButton> }> = [
+    { label: "Play / Pause", hint: "Media key", patch: { label: "Play / Pause", icon: "Play", color: "#3B82F6", action: { type: "media", mediaKey: "play_pause" } } },
+    { label: "Mute Mic", hint: "System", patch: { label: "Mute Mic", icon: "MicOff", color: "#FF3D5A", action: { type: "media", mediaKey: "mic_mute" } } },
+    { label: "System Monitor", hint: "Widget", patch: { label: "System", sublabel: "CPU / RAM", icon: "Cpu", color: "#00D4FF", action: { type: "stats" } } },
+    { label: "Website Ping", hint: "Widget", patch: { label: "Ping", sublabel: "silasnet.win", icon: "Wifi", color: "#A3FF12", action: { type: "widget", widgetType: "ping", pingUrl: "https://silasnet.win" } } },
+    { label: "Open Terminal", hint: "Command", patch: { label: "Terminal", icon: "Terminal", color: "#8B5CF6", action: { type: "command", command: "start cmd" } } },
+    { label: "Work Mode Macro", hint: "Macro", patch: { label: "Work Mode", sublabel: "Multi-step", icon: "Workflow", color: "#F5C542", action: { type: "macro", steps: [
+      { id: "m1", label: "Open VS Code", delayMs: 0, action: { type: "command", command: "code" } },
+      { id: "m2", label: "Open Browser", delayMs: 500, action: { type: "command", command: "start https://github.com" } },
+      { id: "m3", label: "Play", delayMs: 400, action: { type: "media", mediaKey: "play_pause" } },
+    ] } } },
+  ];
+
   return (
     <div className="space-y-5">
+      {showQuickPresets && (
+        <div className="rounded-xl border p-3" style={{ borderColor: "var(--df-border, rgba(255,255,255,0.08))", background: "color-mix(in srgb, var(--df-surface, #141414) 70%, transparent)" }}>
+          <div className="mb-2 flex items-center justify-between">
+            <div>
+              <div className="text-[10px] font-mono tracking-[0.16em] uppercase" style={{ color: "var(--df-muted, #7A7A7A)" }}>Quick Presets</div>
+              <div className="mt-0.5 text-[11px]" style={{ color: "var(--df-muted-2, #666)" }}>Fill this slot in one click.</div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {quickPresets.map((p) => (
+              <button
+                key={p.label}
+                onClick={() => onChange({ ...button, ...p.patch, action: { ...p.patch.action! } as DeckAction })}
+                className="rounded-lg border px-3 py-2 text-left transition active:scale-[0.98]"
+                style={{ borderColor: "var(--df-border, rgba(255,255,255,0.08))", background: "color-mix(in srgb, var(--df-bg-2, #111) 70%, transparent)" }}
+              >
+                <div className="text-[11px] font-medium" style={{ color: "var(--df-text, #eee)" }}>{p.label}</div>
+                <div className="mt-0.5 text-[9px] font-mono uppercase tracking-wider" style={{ color: "var(--df-muted-2, #666)" }}>{p.hint}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {/* Preview */}
       <div className="rounded-xl border border-white/[0.07] bg-black/20 p-4">
         <div className="flex items-center gap-3">

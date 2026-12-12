@@ -47,6 +47,13 @@ Trigger the things you do every day in one tap/click:
 - **Hotkeys** (SendKeys) for app shortcuts
 - **Windows Media & System Controls**: play/pause, next/prev, volume, mute, mic mute, lock PC
 
+### ⌨️ Keyboard Control (1–9)
+In **Deck mode**, press **`1`–`9`** to trigger tiles instantly (with press animation + sound feedback).  
+A subtle key-hint legend can be toggled from the header.
+
+### 🧰 Quick Action Presets
+Click an empty slot in **Edit mode** and fill it in seconds with built-in presets like **Play/Pause**, **Mute Mic**, **System Monitor**, **Website Ping**, **Open Terminal**, or **Work Mode Macro**.
+
 ### 🔁 Multi-Step Macros
 Chain multiple actions into one button with per-step delays. Perfect for "start work mode", "stream setup", or multi-app routines.
 
@@ -57,15 +64,21 @@ Turn buttons into live tiles:
 - **Crypto price** (CoinGecko)
 - **JSON API reader** (extract a value via JSON path)
 
-### 🎨 Custom CSS Theme Engine
+### 🎨 Custom CSS Theme Engine + Theme Gallery
 DeckFlow ships with a clean, Astryx-inspired token architecture (`--df-*` CSS variables). You can:
 - Switch built-in base themes (Obsidian, Paper, Terminal, Midnight)
+- Pick from the built-in **Community Theme Gallery** (1-click presets):
+  - **Astryx Studio** (ultra-clean, cool studio UI)
+  - **Braun / Dieter Rams** (warm off-white, Swiss precision, orange signal)
+  - **Hacker Terminal** (monospace, sharp corners, phosphor green)
+  - **Nordic Frost** (slate blue + ice accents)
+  - **Crimson Pro** (deep anthracite + refined crimson)
 - **Upload a `.css` theme file**
 - **Edit CSS live** in the built-in editor (applies instantly)
 - **Download a CSS template** and share your theme with others
 - Save custom CSS in local storage and include it in config export/import
 
-### ⌨️ Command Palette (`Ctrl+K`)
+### 🧭 Command Palette (`Ctrl+K`)
 Jump to pages, run actions, switch themes, and move fast without clicking around.
 
 ### 🧩 Built for real workflows
@@ -114,7 +127,7 @@ The `scripts/` folder includes ready-to-use launchers:
 DeckFlow's UI is driven by CSS custom properties. That means you can reskin the entire app by overriding tokens.
 
 1. Open **Theme → Custom CSS** in the app
-2. Click **Download CSS template** (or start from scratch)
+2. Pick a **Theme Gallery** preset or click **Download CSS template**
 3. Edit values live (colors, radii, fonts, surfaces, borders)
 4. Save/export your config, or share the `.css` file
 
@@ -134,6 +147,8 @@ Example:
 ```
 
 **Tip:** Keep contrast high and borders subtle. The best DeckFlow themes feel calm, precise, and intentional.
+
+Want your theme in the built-in gallery? See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 ## Local API (for power users / integrations)
 
@@ -167,7 +182,8 @@ scripts/               # Windows visible/hidden launch scripts
 
 ## Contributing
 
-Issues and pull requests are welcome. If you build a great custom CSS theme, share it in the repo discussions/issues — the goal is to make DeckFlow the most personal control deck on the web.
+Issues and pull requests are welcome — especially **custom CSS themes** for the Community Theme Gallery.  
+See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for the theme submission guide.
 
 ## License & Attribution
 
